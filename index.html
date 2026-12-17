@@ -21,6 +21,7 @@ header{display:flex;align-items:center;gap:7px;flex:none}
 #stars.bump{animation:bump .4s}@keyframes bump{40%{transform:scale(1.25)}}
 #quaff{position:absolute;right:8px;top:62px;z-index:9;pointer-events:auto;display:flex;align-items:center;gap:2px;padding:2px 8px 2px 3px;border-radius:12px;background:#0b0818d0;border:1.5px solid #7dffc6;color:#7dffc6;font:700 13px ui-monospace,Menlo,monospace;box-shadow:0 0 10px #7dffc655}#quaff[hidden]{display:none}#quaff img{width:20px;image-rendering:pixelated}#quaff:disabled{opacity:.45;box-shadow:none}#quaff:active{transform:scale(.92)}
 #coach a.skip{display:block;margin-top:4px;font-size:12px;color:#8a6a48;text-decoration:underline;cursor:pointer}dialog.title button.skipt{display:block;margin:12px auto 0;background:none;border:0;box-shadow:none;color:#b8a8e0;font:15px SlimSerif,Georgia,serif;text-decoration:underline;padding:6px;animation:logoIn .6s 1s both}
+.dx span{white-space:nowrap;letter-spacing:-.2px}
 #arena{position:relative;border-radius:16px;overflow:hidden;border:1.5px solid #5a4b8c;box-shadow:0 6px 20px #0008;flex:none}
 #scene{display:block;width:100%}
 .hud{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;padding:8px 10px 20px;background:linear-gradient(#0b081bdd,transparent);font-size:12.5px;text-shadow:0 1px 2px #000;pointer-events:none}
@@ -1114,7 +1115,7 @@ $('stars').onclick=()=>{if(!busy&&!$('modal').open)inventory(false)}
 $('capture').onclick=()=>S.camp?openShop():throwStar()
 function bestiary(dismiss){
  const cards=M.map(m=>{const got=dex.includes(m.name)
-  return '<div class="dx"><img src="'+(got?m.url:m.dark)+'" alt=""><b>'+(got?m.name:'???')+'</b>'+(got?'<span>'+(m.role==='healer'?'Soigneur':m.role==='bag'?'Sac':ELEM[m.power].name)+'</span>':'<span>'+tierText(m)+'</span>')+'</div>'}).join('')
+  return '<div class="dx"><img src="'+(got?m.url:m.dark)+'" alt=""><b>'+(got?m.name:'???')+'</b>'+(got?'<span>'+(m.role==='healer'?img(HEART_URL,11)+' Soigneur':m.role==='bag'?(ORBI[0]?img(ORBI[0].toDataURL(),12)+' ':'')+'Sac':img(ICON_URL[m.power],11)+' '+ELEM[m.power].name)+'</span>':'<span>'+tierText(m).replace(' · ','<br>')+'</span>')+'</div>'}).join('')
  return panel('Bestiaire · '+dex.length+' / '+M.length,'<div class="dexgrid">'+cards+'</div>',[[dismiss?'Fermer':'Nouvelle partie']],null,dismiss,'parch tall')
 }
 $('book').onclick=()=>{if(S.camp)return leaveCamp();if(!busy)bestiary(true)}
@@ -1295,6 +1296,8 @@ function applySprites(){
  if(SP.garou_flee?.width){const c=document.createElement('canvas');c.width=64;c.height=30;c.getContext('2d').drawImage(SP.garou_flee,0,32,64,30,0,0,64,30);SP.flee_pic=c}
  HEART_URL=sprite('.11.11./1331221/1322221/1222221/.12221./..121../...1...',['','#5a0c24','#ff4d6d','#ffc2cf']).toDataURL()
  if(SP.campfire?.width)FIRE_URL=frameOf(SP.campfire,2,6).toDataURL()
+ {const H=img(HEART_URL,12),F=img(FIRE_URL||'',14)
+  ITEMS.torch.desc='Allume un<br>'+F+' feu de camp';ITEMS.potion.desc='+40 '+H+' PV pour Slim<br>en combat';ITEMS.elixir.desc='Sauve un monstre<br>de la mort';ITEMS.egg.desc='Éclot en 1 h<br>au-dessus du '+F+' feu';ITEMS.rare.desc='Éclot en 3 h<br>monstre puissant';ITEMS['stars'].desc='Pour capturer'}
  if(SPR.torch_anim)ITEMS.torch.url=SPR.torch_anim
  if(SP.coin?.width){COIN_FR=[...Array(8)].map((_,i)=>frameOf(SP.coin,i,8));coinIcon=COIN_FR[0];COIN_URL=coinIcon.toDataURL()}
  ;['crystal_fire','crystal_ice','crystal_thunder','crystal_plant'].forEach((n,i)=>{if(!SP[n]?.width)return;const c=can(SP[n]);CRYSTALS[i]=c;CRY_URL[i]=c.toDataURL();CRY_DARK[i]=silhouette(c,'#0b0818').toDataURL()})
