@@ -957,7 +957,7 @@ function tip(k,html){if(!tipOn(k))return false;(G.learn??={})[k]=1;save();coach(
 async function tutoChoice(){
  busy=true;coach();hud();float(foeX(),GY-70,'À bout de forces','#ffd970',1);tone(300,.3,'triangle',.08)
  await wait(700)
- const c=await panel('Garou est à terre','Il ne peut plus se battre.<br>À toi de choisir :<p><b style="color:#ff6b6b">L’achever</b> · tu gagnes <b>30 '+img(COIN_URL,14)+' or</b>, mais Slim reste seul… et seul, il est <b>très faible</b>.</p><p><b style="color:#ffd970">'+img(starIcon.toDataURL(),15)+' Le capturer</b> · il devient ton compagnon et <b>triple tes dégâts</b>.</p>',[[img(starIcon.toDataURL(),18)+' Le capturer'],['L’achever · 30 '+img(COIN_URL,16)+' or']],byName('Garou').pic)
+ const c=await panel('Garou est à terre','Il ne peut plus se battre.<br>À toi de choisir&nbsp;:<p><b style="color:#ff6b6b">L’achever</b> · tu gagnes <b>30 '+img(COIN_URL,14)+' or</b>,<br>mais Slim reste seul…<br>et seul, il est <b>très faible</b>.</p><p><b style="color:#ffd970">'+img(starIcon.toDataURL(),15)+' Le capturer</b> · il devient<br>ton compagnon<br>et <b>triple tes dégâts</b>.</p>',[[img(starIcon.toDataURL(),18)+' Le capturer'],['L’achever · 30 '+img(COIN_URL,16)+' or']],byName('Garou').pic)
  if(c===0){spawnFx('capture_flash',6,foeX(),GY-30,90,500);tone(900,.25);tone(1318,.35,'triangle',.11,.2);await tween(view,{sc:.1,a:0},300,E.in);return captured()}
  foe.hp=0;hud();return knockout()
 }
@@ -1003,7 +1003,7 @@ async function captured(){
  ball=null;const isNew=!dex.includes(foe.name);if(isNew){dex.push(foe.name);saveDex()}
  S.dex.push(foe.name)
  if(foe.name==='Garou'){G.garou=1;G.tuto=1;save();confetti()
-  await panel('Garou te rejoint !','Seul, Slim est presque inoffensif. Avec Garou à ses côtés, <b>ses dégâts sont triplés</b>, et les monstres n’attaquent jamais le loup.',[['Entrer dans la tour']],wolfPic)
+  await panel('Garou te rejoint !','Seul, Slim est presque inoffensif.<p>Avec Garou à ses côtés,<br><b>ses dégâts sont triplés</b>.</p>Et les monstres n’attaquent<br>jamais le loup.',[['Entrer dans la tour']],wolfPic)
   return nextRoom()}
  const max=Math.max(12,Math.round(foe.life*.6));S.allies.push(mkAlly(foe.name,max))
  const e=ELEM[foe.power],gem=giveCrystal(foe.power),role=foe.role
@@ -1018,7 +1018,7 @@ async function knockout(){
  G.stars++;flyer(arenaPt(foeX(),GY-30),starTarget(),'#ffd970',150,650,7);setTimeout(()=>{bumpStars();hud();tone(1200,.2)},800)
  if(!flee)await tween(view,{a:0,dy:12},300,E.in)
  if(items)float(foeX(),GY-46,'+ '+items.replace(/<[^>]+>/g,'').trim(),'#ffe9a0',1)
- if(!S.p){G.tuto=1;G.garou=0;save();await wait(1500);await panel('Garou est vaincu','Blessé, il s’enfuit dans la nuit en lâchant <b>'+n+' or</b>.<br>Seul, Slim est <b>très faible</b> : capture vite des monstres pour t’aider !',[['Entrer dans la tour']],flee?SP.flee_pic:wolfPic);return nextRoom()}
+ if(!S.p){G.tuto=1;G.garou=0;save();await wait(1500);await panel('Garou est vaincu','Blessé, il s’enfuit dans la nuit<br>en lâchant <b>'+n+' '+img(COIN_URL,14)+' or</b>.<p>Mais seul,<br>Slim est <b>très faible</b>&nbsp;:<br>capture vite des monstres<br>pour t’aider !</p>',[['Entrer dans la tour']],flee?SP.flee_pic:wolfPic);return nextRoom()}
  await wait(1500)
  nextRoom(items)
 }
@@ -1032,7 +1032,7 @@ async function nextRoom(items){
  const LT=SP.level_up_banner?'Palier '+S.p:'Palier '+S.p+' terminé !',LB=(SP.level_up_banner?'<img class="lvl" src="'+SPR.level_up_banner+'" alt="">':'')+(gem>=0?img(CRY_URL[gem],26)+' <b style="color:'+ELEM[gem].fx+'">'+cryName(gem)+' !</b><br>':'')+(items?items+'<br>':'')+'<div class="choice">Slim · <b>'+S.hp+' / '+S.max+' PV</b></div>'
  if(tipOn('camp')){(G.learn??={}).camp=1;if(G.torch<1)G.torch=1;save()
   await panel(LT,LB,[['Continuer']])
-  const c0=await panel('Le feu de camp','Entre deux paliers, tu peux <b>allumer un feu de camp</b> avec une torche :<p>· toute l’équipe récupère <b>tous ses PV</b><br>· un <b>marchand</b> passe (potions, œufs, torches…)<br>· tu peux faire <b>couver un œuf</b></p>Sinon, tu montes directement… sans soin.',[['Allumer le feu · 1 torche'],['Monter sans se reposer']],null,false,'parch')
+  const c0=await panel('Le feu de camp','Entre deux paliers, tu peux <b>allumer un feu de camp</b> avec une torche&nbsp;:<p>· toute l’équipe récupère <b>tous ses PV</b><br>· un <b>marchand</b> passe<br>&nbsp;&nbsp;(potions, œufs, torches…)<br>· tu peux faire <b>couver un œuf</b></p>Sinon, tu montes directement…<br>sans soin.',[['Allumer le feu · 1 torche'],['Monter sans se reposer']],null,false,'parch')
   if(c0===0){G.torch--;return goCamp()}S.p++;S.r=0;return enterRoom()}
  const c=await panel(LT,LB,[['↑ Monter au palier '+(S.p+1)],['Feu de camp · 1 torche ('+G.torch+')',G.torch<1]])
  if(c===1){G.torch--;return goCamp()}
