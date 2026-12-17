@@ -957,7 +957,7 @@ function tip(k,html){if(!tipOn(k))return false;(G.learn??={})[k]=1;save();coach(
 async function tutoChoice(){
  busy=true;coach();hud();float(foeX(),GY-70,'À bout de forces','#ffd970',1);tone(300,.3,'triangle',.08)
  await wait(700)
- const c=await panel('Garou est à terre','Il ne peut plus se battre.<br>À toi de choisir :<p><b style="color:#ff6b6b">L’achever</b> · tu gagnes <b>30 or</b>, mais Slim reste seul… et seul, il est <b>très faible</b>.</p><p><b style="color:#ffd970">Le capturer</b> · il devient ton compagnon et <b>triple tes dégâts</b>.</p>',[['Le capturer'],['L’achever · 30 or']],byName('Garou').pic)
+ const c=await panel('Garou est à terre','Il ne peut plus se battre.<br>À toi de choisir :<p><b style="color:#ff6b6b">L’achever</b> · tu gagnes <b>30 '+img(COIN_URL,14)+' or</b>, mais Slim reste seul… et seul, il est <b>très faible</b>.</p><p><b style="color:#ffd970">'+img(starIcon.toDataURL(),15)+' Le capturer</b> · il devient ton compagnon et <b>triple tes dégâts</b>.</p>',[[img(starIcon.toDataURL(),18)+' Le capturer'],['L’achever · 30 '+img(COIN_URL,16)+' or']],byName('Garou').pic)
  if(c===0){spawnFx('capture_flash',6,foeX(),GY-30,90,500);tone(900,.25);tone(1318,.35,'triangle',.11,.2);await tween(view,{sc:.1,a:0},300,E.in);return captured()}
  foe.hp=0;hud();return knockout()
 }
@@ -1101,7 +1101,7 @@ function panel(title,body,buttons,pic,dismiss,cls='frame'){
  return new Promise(res=>{
   const m=$('modal');m.className=cls;m.innerHTML='';if(pic)m.append(portrait(pic))
   const h=document.createElement('h2');h.textContent=title;const d=document.createElement('div');d.className='body';d.innerHTML=body;m.append(h,d)
-  buttons.forEach(([label,off],i)=>{const b=document.createElement('button');b.textContent=label;b.disabled=!!off;if(i===0)b.className='primary';b.onclick=()=>{m.close();tone(540);res(i)};m.append(b)})
+  buttons.forEach(([label,off],i)=>{const b=document.createElement('button');if(/</.test(label))b.innerHTML=label;else b.textContent=label;b.disabled=!!off;if(i===0)b.className='primary';b.onclick=()=>{m.close();tone(540);res(i)};m.append(b)})
   m.oncancel=e=>{if(!dismiss)e.preventDefault();else res(-1)}
   m.showModal()
  })
