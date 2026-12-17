@@ -92,7 +92,7 @@ dialog.parch button,dialog.parch button.primary{background:none;border:8px solid
 dialog.parch .dx{background:#dcc08a;border-color:#a98250}dialog.parch .dx b{color:#3b2413}dialog.parch .dx span{color:#6a4a2a}dialog.parch .body img{filter:drop-shadow(0 1px #0004)}
 .new{background:#7dffc6;color:#10283a!important;padding:0 5px;border-radius:4px}.note{margin-top:6px;color:#7dffc6}.choice{margin-top:6px;color:#ddd5f7}
 #coachbg{position:fixed;inset:0;z-index:40;background:#05030dd0;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}#coachbg.show{opacity:1;pointer-events:auto}
-#coach button.ok{display:block;margin:10px auto 2px;padding:7px 26px;font:17px SlimSerif,Georgia,serif;color:#0d2b26;background:linear-gradient(#6fe0bd,#3bb592);border:2px solid #17324a;border-radius:7px;box-shadow:0 3px 0 #17324a;cursor:pointer}
+#coachbg button.ok{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(env(safe-area-inset-bottom,0px) + 9vh);min-width:200px;padding:12px 34px;font-size:20px!important;font:17px SlimSerif,Georgia,serif;color:#0d2b26;background:linear-gradient(#6fe0bd,#3bb592);border:2px solid #17324a;border-radius:7px;box-shadow:0 3px 0 #17324a;cursor:pointer}
 #coach{position:relative;width:min(100%,330px);padding:0 4px;background:none;border:12px solid transparent;border-width:12px 12px 12px 27px;border-image:var(--coach) 8 8 8 18 fill/12px 12px 12px 27px stretch;color:#3b2413;font:16px/1.3 SlimSerif,Georgia,serif;text-align:center;image-rendering:pixelated;filter:drop-shadow(0 6px 12px #000c);opacity:0;transform:translateY(-8px) scale(.96);transition:.25s;pointer-events:none}
 #coach.show{opacity:1;transform:none;pointer-events:auto}#coach b{color:#1f5fa8}
 #banner{position:absolute;left:0;right:0;top:40%;text-align:center;font:32px/1 SlimSerif,Georgia,serif;color:#ffe9a0;text-shadow:0 2px 0 #3a1f0a,0 0 10px #000;opacity:0;pointer-events:none}
@@ -1075,7 +1075,7 @@ async function gameOver(){
 /* ---------- juice ---------- */
 function banner(text){const b=$('banner');b.textContent=text;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
 function coach(html,step){const c=$('coach'),bg=$('coachbg');if(!html){c.classList.remove('show');bg.classList.remove('show');return}if(step&&S.coach[step])return;if(step)S.coach[step]=1
- const ok='<button class="primary ok">Compris</button>',i=html.indexOf('<a class="skip"');c.innerHTML=i<0?html+ok:html.slice(0,i)+ok+html.slice(i);c.classList.add('show');bg.classList.add('show')}
+ c.innerHTML=html;if(!bg.querySelector('.ok'))bg.insertAdjacentHTML('beforeend','<button class="primary ok">Compris</button>');c.classList.add('show');bg.classList.add('show')}
 document.body.appendChild($('coachbg'));$('coachbg').onclick=e=>{if(e.target.classList.contains('skip')){G.skip=1;save()}coach()}
 const starTarget=()=>{const b=$('stars').getBoundingClientRect();return[b.left+16,b.top+19]}
 let coinsFlying=0,goldShown=null
