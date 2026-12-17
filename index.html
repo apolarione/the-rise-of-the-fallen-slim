@@ -91,7 +91,9 @@ dialog.parch h2{color:#7a2412}dialog.parch .body{color:#3b2413;text-align:left}d
 dialog.parch button,dialog.parch button.primary{background:none;border:8px solid transparent;border-image:var(--button-wax) 8 fill/8px stretch;border-radius:0;color:#fff1d0;box-shadow:none;padding:5px;text-shadow:0 1px #4a1008;image-rendering:pixelated}dialog.parch button:active{border-image-source:var(--button-wax-pressed)}dialog.frame button.primary{background:none;border:8px solid transparent;border-image:var(--button-jade) 8 fill/8px stretch;border-radius:0;box-shadow:none;color:#0d2a2a;padding:5px;image-rendering:pixelated}dialog.frame button.primary:active{border-image-source:var(--button-jade-pressed)}.lvl{display:block;width:100%;max-width:320px;margin:0 auto 8px;image-rendering:pixelated}
 dialog.parch .dx{background:#dcc08a;border-color:#a98250}dialog.parch .dx b{color:#3b2413}dialog.parch .dx span{color:#6a4a2a}dialog.parch .body img{filter:drop-shadow(0 1px #0004)}
 .new{background:#7dffc6;color:#10283a!important;padding:0 5px;border-radius:4px}.note{margin-top:6px;color:#7dffc6}.choice{margin-top:6px;color:#ddd5f7}
-#coach{position:absolute;left:3%;right:38%;top:44px;z-index:3;padding:0 4px;background:none;border:12px solid transparent;border-width:12px 12px 12px 27px;border-image:var(--coach) 8 8 8 18 fill/12px 12px 12px 27px stretch;color:#3b2413;font:16px/1.3 SlimSerif,Georgia,serif;text-align:center;image-rendering:pixelated;filter:drop-shadow(0 6px 12px #000c);opacity:0;transform:translateY(-8px) scale(.96);transition:.25s;pointer-events:none}
+#coachbg{position:fixed;inset:0;z-index:40;background:#05030dd0;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}#coachbg.show{opacity:1;pointer-events:auto}
+#coach button.ok{display:block;margin:10px auto 2px;padding:7px 26px;font:17px SlimSerif,Georgia,serif;color:#0d2b26;background:linear-gradient(#6fe0bd,#3bb592);border:2px solid #17324a;border-radius:7px;box-shadow:0 3px 0 #17324a;cursor:pointer}
+#coach{position:relative;width:min(100%,330px);padding:0 4px;background:none;border:12px solid transparent;border-width:12px 12px 12px 27px;border-image:var(--coach) 8 8 8 18 fill/12px 12px 12px 27px stretch;color:#3b2413;font:16px/1.3 SlimSerif,Georgia,serif;text-align:center;image-rendering:pixelated;filter:drop-shadow(0 6px 12px #000c);opacity:0;transform:translateY(-8px) scale(.96);transition:.25s;pointer-events:none}
 #coach.show{opacity:1;transform:none;pointer-events:auto}#coach b{color:#1f5fa8}
 #banner{position:absolute;left:0;right:0;top:40%;text-align:center;font:32px/1 SlimSerif,Georgia,serif;color:#ffe9a0;text-shadow:0 2px 0 #3a1f0a,0 0 10px #000;opacity:0;pointer-events:none}
 #banner.show{animation:banner 1.7s ease forwards}@keyframes banner{0%{opacity:0;transform:translateX(-24px)}15%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateX(24px)}}
@@ -107,7 +109,7 @@ dialog.parch .dx{background:#dcc08a;border-color:#a98250}dialog.parch .dx b{colo
   <button class="pill icon" id="sound" aria-label="Son"></button>
   <button class="pill icon" id="help" aria-label="Règles">?</button>
  </header>
- <section id="arena"><canvas id="scene"></canvas><div id="banner"></div><div id="coach"></div>
+ <section id="arena"><canvas id="scene"></canvas><div id="banner"></div><div id="coachbg"><div id="coach"></div></div>
   <div class="hud">
    <div class="side"><span id="sname">Slim</span><div class="bar"><i id="life"></i></div><span class="num" id="hp"></span></div><button id="quaff" hidden></button>
    <div id="room"></div>
@@ -1072,8 +1074,9 @@ async function gameOver(){
 
 /* ---------- juice ---------- */
 function banner(text){const b=$('banner');b.textContent=text;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
-function coach(html,step){const c=$('coach');if(!html){c.classList.remove('show');return}if(step&&S.coach[step])return;if(step)S.coach[step]=1;c.innerHTML=html;c.classList.add('show')}
-$('coach').onclick=e=>{if(e.target.classList.contains('skip')){G.skip=1;save()}coach()}
+function coach(html,step){const c=$('coach'),bg=$('coachbg');if(!html){c.classList.remove('show');bg.classList.remove('show');return}if(step&&S.coach[step])return;if(step)S.coach[step]=1
+ const ok='<button class="primary ok">Compris</button>',i=html.indexOf('<a class="skip"');c.innerHTML=i<0?html+ok:html.slice(0,i)+ok+html.slice(i);c.classList.add('show');bg.classList.add('show')}
+document.body.appendChild($('coachbg'));$('coachbg').onclick=e=>{if(e.target.classList.contains('skip')){G.skip=1;save()}coach()}
 const starTarget=()=>{const b=$('stars').getBoundingClientRect();return[b.left+16,b.top+19]}
 let coinsFlying=0,goldShown=null
 function coinShower(total,[x,y]){
@@ -1180,7 +1183,7 @@ function drawFire(g,x,yb,s,now){
  if(SP.campfire){const i=Math.floor(now/110)%6;g.drawImage(SP.campfire,i*48,0,48,48,x-24*s,yb-46*s,48*s,48*s)}
 }
 function drawIncubator(g,x,yb,s,now){
- for(let i=0;i<G.incub.length&&i<2;i++){const e=G.incub[i],px=x+(26+i*17)*s,ready=e.until<=Date.now(),ang=ready?Math.sin(now/70+i)*.22:Math.sin(now/1100+i*1.3)*.04,w=16*s
+ for(let i=0;i<G.incub.length&&i<2;i++){const e=G.incub[i],px=x+(26+i*28)*s,ready=e.until<=Date.now(),ang=ready?Math.sin(now/70+i)*.22:Math.sin(now/1100+i*1.3)*.04,w=16*s
   g.save();g.translate(px,yb);g.rotate(ang)
   const ef=eggFrame(e,now);if(ef!=null){const W=w*1.35;g.drawImage(SP.egg_hatch,ef*32,0,32,32,-W/2,-W*.9,W,W)}else g.drawImage(ITEMS[e.kind].pic,-w/2,-w,w,w)
   g.restore()
@@ -1191,8 +1194,8 @@ function drawCamp(now){
  g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false
  if(SP.camp_bg?.width)g.drawImage(SP.camp_bg,0,0,320,320);else{g.fillStyle='#1b1534';g.fillRect(0,0,320,320)}
  const[fx,fy]=CAMP.fire,[mx,my]=CAMP.merchant,mer=MERCHANTS[S.shop.m]
- if(G.garou&&SP.garou_sleep){const i=Math.floor(t/520)%4;g.drawImage(SP.garou_sleep,i*128,0,128,96,-10,my-150,160,120)}
- const spots=[[60,214,1],[128,206,1],[194,206,0],[262,214,0]],ah=n=>{const m=n==='Braise'?null:byName(n);return m&&m.sheet?m.fh*m.s*1.2:52}
+ if(G.garou&&SP.garou_sleep){const i=Math.floor(t/520)%4;g.drawImage(SP.garou_sleep,i*128,0,128,96,-6,my-118,112,84)}
+ const spots=G.garou?[[134,212,1],[204,206,0],[110,190,1],[226,196,0]]:[[60,214,1],[128,206,1],[194,206,0],[262,214,0]],ah=n=>{const m=n==='Braise'?null:byName(n);return m&&m.sheet?m.fh*m.s*1.2:52}
  S.allies.slice(-4).forEach((a,i)=>{const[x,y,f]=spots[i];drawMon(g,a.name,x,y,ah(a.name),t,!!f)})
  drawFire(g,fx,fy,1.5,t)
  drawIncubator(g,fx,fy+2,1.2,t)
@@ -1205,6 +1208,9 @@ function drawCamp(now){
  if(talk){g.font=16*dpr+'px SlimSerif,serif';const tw=g.measureText(mer.say).width,pw=tw+20*dpr,ph=30*dpr,bxp=Math.min(bc.width-pw-4,Math.max(4,mx*K-pw/2))
   if(SP.bubble)nine(g,SP.bubble,bxp,by-ph,pw,ph,8,dpr*1.2);g.fillStyle='#3a2414';g.textBaseline='middle';g.fillText(mer.say,bxp+10*dpr,by-ph/2-2*dpr);g.textBaseline='alphabetic'}
  else if(SP.bubble){const pw=40*dpr,ph=30*dpr,bxp=mx*K-pw/2;nine(g,SP.bubble,bxp,by-ph,pw,ph,8,dpr*1.2);if(SP.bubble_dots){const f=Math.floor(t/300)%3;g.drawImage(SP.bubble_dots,f*16,0,16,8,bxp+pw/2-12*dpr,by-ph/2-8*dpr,24*dpr,12*dpr)}}
+ G.incub.slice(0,2).forEach((e,i)=>{const r=e.until-Date.now();if(r<=0)return;const m=Math.ceil(r/60000),s=m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')
+  g.font=12*dpr+'px SlimSerif,serif';const w2=g.measureText(s).width+10*dpr,x2=(fx+(26+i*28)*1.2)*K-w2/2,y2=(fy+(i?24:6))*K
+  g.fillStyle='#120a22d8';rr(g,x2,y2,w2,17*dpr,5*dpr);g.fill();g.fillStyle='#ffe7b0';g.textBaseline='middle';g.fillText(s,x2+5*dpr,y2+9*dpr);g.textBaseline='alphabetic'})
  if(G.incub.some(e=>e.until<=Date.now())){g.font=16*dpr+'px SlimSerif,serif';const s='Prêt !',w2=g.measureText(s).width+12*dpr,x2=(fx+40)*K-w2/2,y2=(fy-68)*K;g.fillStyle='#7dffc6';rr(g,x2,y2,w2,22*dpr,6*dpr);g.fill();g.fillStyle='#10283a';g.textBaseline='middle';g.fillText(s,x2+6*dpr,y2+12*dpr);g.textBaseline='alphabetic'}
 }
 function campTap(e){
