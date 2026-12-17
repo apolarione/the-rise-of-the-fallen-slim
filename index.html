@@ -19,7 +19,8 @@ header{display:flex;align-items:center;gap:7px;flex:none}
 .icon svg{width:20px;height:20px;fill:currentColor}
 #stars{color:var(--gold);font-weight:800;font-size:15px;gap:4px}#stars canvas{width:18px;image-rendering:pixelated}#stars canvas.coin{width:13px;margin-left:4px}@media(max-width:380px){#logo{display:none}#stars{font-size:14px;padding:0 7px}}
 #stars.bump{animation:bump .4s}@keyframes bump{40%{transform:scale(1.25)}}
-#quaff{position:absolute;left:8px;top:58px;z-index:9;pointer-events:auto;display:flex;align-items:center;gap:2px;padding:2px 8px 2px 3px;border-radius:12px;background:#0b0818d0;border:1.5px solid #7dffc6;color:#7dffc6;font:700 13px ui-monospace,Menlo,monospace;box-shadow:0 0 10px #7dffc655}#quaff[hidden]{display:none}#quaff img{width:20px;image-rendering:pixelated}#quaff:disabled{opacity:.45;box-shadow:none}#quaff:active{transform:scale(.92)}
+#quaff{position:absolute;right:8px;top:62px;z-index:9;pointer-events:auto;display:flex;align-items:center;gap:2px;padding:2px 8px 2px 3px;border-radius:12px;background:#0b0818d0;border:1.5px solid #7dffc6;color:#7dffc6;font:700 13px ui-monospace,Menlo,monospace;box-shadow:0 0 10px #7dffc655}#quaff[hidden]{display:none}#quaff img{width:20px;image-rendering:pixelated}#quaff:disabled{opacity:.45;box-shadow:none}#quaff:active{transform:scale(.92)}
+#coach a.skip{display:block;margin-top:4px;font-size:12px;color:#8a6a48;text-decoration:underline;cursor:pointer}dialog.title button.skipt{display:block;margin:12px auto 0;background:none;border:0;box-shadow:none;color:#b8a8e0;font:15px SlimSerif,Georgia,serif;text-decoration:underline;padding:6px;animation:logoIn .6s 1s both}
 #arena{position:relative;border-radius:16px;overflow:hidden;border:1.5px solid #5a4b8c;box-shadow:0 6px 20px #0008;flex:none}
 #scene{display:block;width:100%}
 .hud{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;padding:8px 10px 20px;background:linear-gradient(#0b081bdd,transparent);font-size:12.5px;text-shadow:0 1px 2px #000;pointer-events:none}
@@ -223,7 +224,7 @@ const M=[
  {name:'Liche d’opale',pic:lich,s:2.9,life:80,atk:11,every:2,weak:0,power:2,ab:'curse'},
  {name:'Feu follet',pic:wisp,s:3,fly:1,life:50,atk:9,every:3,weak:1,power:0,ab:'blink'},
  {name:'Grimoire',pic:grim,s:3.2,fly:1,life:60,atk:10,every:3,weak:0,power:2,ab:'scramble'},
- {name:'Garou',pic:wolfPic,s:1,anim:1,life:45,atk:8,every:3,weak:1,power:2,ab:'resist'},
+ {name:'Garou',pic:wolfPic,s:1,anim:1,life:36,atk:8,every:3,weak:1,power:2,ab:'resist'},
  {name:'Drake écarlate',pic:dragon,s:3.1,life:115,atk:13,every:2,weak:1,power:0,ab:'rage'}]
 const FLOORS=[{name:'RDC',row:1,fx:'#ffd17f'},{name:'Sous-sol',row:2,fx:'#d3ff72'},{name:'Étage 01',row:0,fx:'#fff4ff'}]
 const ROOMS=[
@@ -279,7 +280,7 @@ const CRY_PAL=[['#3a0814','#a51d3a','#ff4a5a','#ffa08f','#fff'],['#08183a','#1f4
 const CRY_PAT='...000.../..01340../.0123340./011223330/011223320/011222320/011222220/011122220/.0112220./..01120../...000...'
 const CRYSTALS=CRY_PAL.map(p=>sprite(CRY_PAT,p)),CRY_URL=CRYSTALS.map(c=>c.toDataURL()),CRY_DARK=CRYSTALS.map(c=>silhouette(c,'#0b0818').toDataURL())
 let inv={crystals:[1],equip:1};try{const v=JSON.parse(localStorage.getItem('slimland-inv'));if(v&&Array.isArray(v.crystals))inv=v}catch(e){}
-let G={tuto:0,garou:0,gold:10,stars:3,torch:2,potion:1,elixir:0,egg:0,rare:0,incub:[],stranded:[],best:0,started:0,run:null}
+let G={learn:{},skip:0,tuto:0,garou:0,gold:10,stars:3,torch:2,potion:1,elixir:0,egg:0,rare:0,incub:[],stranded:[],best:0,started:0,run:null}
 try{const v=JSON.parse(localStorage.getItem('slimland-save'));if(v){if(v.started&&v.tuto==null){v.tuto=1;v.garou=1}G={...G,...v}}}catch(e){}
 function save(){G.run=S&&S.p&&!S.dead&&S.camp!==2?{...S}:null;try{localStorage.setItem('slimland-save',JSON.stringify(G))}catch(e){}}
 function saveInv(){try{localStorage.setItem('slimland-inv',JSON.stringify(inv))}catch(e){}}
@@ -785,19 +786,20 @@ function hitFoe(dmg,elem,from){
   if(foe.ab==='blink'&&Math.random()<.2){float(foeX(),GY-foe.pic.height*foe.s-(foe.fly?14:0)-2,'Esquive','#d6f6ff',1);tone(900,.08,'sine',.05);return}
   if(foe.ab==='shield'&&elem!==foe.weak)dmg=Math.ceil(dmg/2)
   const tn=performance.now(),fyy=GY-foe.pic.height*foe.s-(foe.fly?14:0)-16
-  if(foe.ab==='resist'&&elem>=0&&elem!==foe.weak){dmg=Math.max(1,Math.round(dmg/4));if(tn-lastRes>900){lastRes=tn;float(foeX()-22,fyy,'Résiste…','#b8b0d0')}if(!S.p)coach('Il <b>résiste</b> ! Seule la <b>glace</b> le blesse vraiment.',2)}
+  if(foe.ab==='resist'&&elem>=0&&elem!==foe.weak){dmg=Math.max(1,Math.round(dmg/4));if(tn-lastRes>900){lastRes=tn;float(foeX()-22,fyy,'Résiste…','#b8b0d0')}}
   if(elem===foe.weak&&tn-lastSE>900){lastSE=tn;if(SP.super_effective?.width)floaters.push({x:Math.min(LW-52,foeX()),y:fyy-2,img:SP.super_effective,t0:tn});else float(foeX(),fyy-10,'Super efficace !','#ffe35c',1);if(!S.p&&!S.coach[3])coach()}
-  foe.hp=Math.max(0,foe.hp-dmg);view.hit=performance.now();tone(elem<0?110:150+elem*30,.12,'square',.05)
+  foe.hp=Math.max(S.p?0:Math.ceil(foe.life*.15),foe.hp-dmg);view.hit=performance.now();tone(elem<0?110:150+elem*30,.12,'square',.05)
   float(foeX()+(Math.random()-.5)*14,GY-foe.pic.height*foe.s-(foe.fly?14:0)-2,'−'+dmg,elem===foe.weak?'#ffe35c':'#fff','big')
   const[cx,cy]=foeCenter();burst(cx,cy,elem<0?'#ff6a4a':ELEM[elem].fx,6);hud()
   if(elem>=0)spawnFx('hit_'+['fire','ice','thunder','plant'][elem],5,foeX()+(Math.random()-.5)*18,GY-foe.pic.height*foe.s/2-(foe.fly?14:0)+(Math.random()-.5)*14,34,320)
-  if(!S.p&&foe.hp>0&&foe.hp/foe.life<=.4)coach('Il faiblit ! Lance une <b>étoile</b> pour le capturer…<br>ou achève-le pour son or.',3)
+  if(S.p&&foe.hp>0&&foe.hp/foe.life<=.4&&G.stars>0)tip('capture','Il faiblit ! Touche <b>Capturer</b> pour lancer une <b>étoile</b>. Plus il est faible, plus ça marche.')
  }))
 }
 async function resolve(swap){
  let combo=0
  for(;;){
   const runs=findRuns();if(!runs.length)break
+  if(combo>=14){await reshuffle();break}
   combo++
   const K=(r,c)=>r*N+c,hits=new Map(),clear=new Set(),make=new Map()
   for(const run of runs)for(const[r,c]of run.cells){const k=K(r,c);hits.set(k,(hits.get(k)||0)+1);clear.add(k)}
@@ -817,7 +819,7 @@ async function resolve(swap){
    tone(sp===3?110:220,.25,'sawtooth',.05);buzz(20);view.shake=performance.now()+(sp===3?320:180)
    for(const a of add){if(!clear.has(a)){clear.add(a)};if(grid[a/N|0][a%N].sp&&!done.has(a))queue.push(a)}
   }
-  for(const k of make.keys())clear.delete(k)
+  for(const k of[...make.keys()]){if(done.has(k))make.delete(k);else clear.delete(k)}
   // damage & effects
   const count=[0,0,0,0,0];const mult=.6**(combo-1)
   let i=0
@@ -865,6 +867,7 @@ async function trySwap(a,b){
 }
 async function endTurn(tick){
  hud()
+ if(!S.p&&foe.hp<=Math.ceil(foe.life*.15))return tutoChoice()
  if(foe.hp<=0)return knockout()
  const hs=tick?healers():0
  if(hs){const n=Math.min(2*hs,S.max-S.hp);if(n>0){S.hp+=n;float(slimX()-14,GY-56,'+'+n,'#7dffc6')}S.allies.forEach(a=>{if(a.hp>0&&a.hp<a.max)a.hp=Math.min(a.max,a.hp+hs)});hud()}
@@ -875,6 +878,8 @@ async function endTurn(tick){
  if(S.hp<=0)return gameOver()
  if(!findMove())await reshuffle()
  save();busy=false;hud();armHint()
+ if(!S.p&&tick){S.tm=(S.tm||0)+1;if(S.tm===2){coach('Le loup <b>résiste</b> à presque tout…<br>Sa faiblesse : la <b>glace</b> ! Aligne des runes de glace.',1);hintMove=findMoveOf(1)||findMove();hintAt=performance.now()}}
+ if(S.p&&tick)tip('weak','Chaque monstre a une <b>faiblesse</b>, écrite sous l’arène. Vise-la : dégâts ×2 !')||(G.potion>0&&S.hp<S.max*.5&&tip('potion','PV bas ! Touche la <b>potion</b> sous ta barre de vie : +40 PV.'))
 }
 async function foeAttack(){
  await wait(150);view.foeAtk=performance.now()
@@ -913,6 +918,7 @@ function armHint(){clearTimeout(hintTimer);hintMove=null;hintTimer=setTimeout(()
 /* ---------- capture ---------- */
 async function throwStar(){
  if(busy||!foe||G.stars<=0||foe.hp<=0)return
+ if(!S.p){coach('Pas encore ! Affaiblis-le d’abord…');return}
  busy=true;sel=null;hintMove=null;G.stars--;hud()
  const p=chance(),ok=Math.random()<p,shakes=ok?3:rnd(3)
  view.slimHop=view.slimAtk=performance.now();tone(600,.1)
@@ -946,6 +952,15 @@ const healers=()=>S.allies.filter(a=>a.hp>0&&roleOf(a.name)==='healer').length
 const hasBag=()=>S.allies.some(a=>a.hp>0&&roleOf(a.name)==='bag')
 const mkAlly=(name,max)=>({name,power:name==='Braise'?0:byName(name).power,hp:max,max})
 const ROLE={healer:'<b style="color:#7dffc6">Soigneur</b> : soigne l’équipe à chaque coup.',bag:'<b style="color:#ffd970">Sac</b> : butin ×2… mais s’il meurt, tu perds tout !'}
+const tipOn=k=>!G.skip&&!(G.learn||{})[k]
+function tip(k,html){if(!tipOn(k))return false;(G.learn??={})[k]=1;save();coach(html+'<a class="skip">Passer les astuces</a>');return true}
+async function tutoChoice(){
+ busy=true;coach();hud();float(foeX(),GY-70,'À bout de forces','#ffd970',1);tone(300,.3,'triangle',.08)
+ await wait(700)
+ const c=await panel('Garou est à terre','Il ne peut plus se battre. À toi de choisir :<p><b>L’achever</b> · tu gagnes <b>30 or</b>, mais Slim reste seul… et seul, il est <b>très faible</b>.</p><p><b>Le capturer</b> · il devient ton compagnon et <b>triple tes dégâts</b>.</p>',[['Le capturer'],['L’achever · 30 or']],byName('Garou').pic)
+ if(c===0){spawnFx('capture_flash',6,foeX(),GY-30,90,500);tone(900,.25);tone(1318,.35,'triangle',.11,.2);await tween(view,{sc:.1,a:0},300,E.in);return captured()}
+ foe.hp=0;hud();return knockout()
+}
 const img=(url,h=18)=>'<img src="'+url+'" alt="" style="height:'+h+'px;image-rendering:pixelated;vertical-align:middle">'
 function newRun(aff){
  S={aff,p:G.tuto?1:0,r:0,room:0,poison:0,hp:100,max:100,allies:[],dex:[],met:[],camp:0,coach:{}}
@@ -970,7 +985,8 @@ async function enterRoom(){
   if(i>=0){const st=G.stranded.splice(i,1)[0];S.allies.push(...st.allies);save();hud()
    await panel('Retrouvailles !','<b>'+st.allies.map(a=>a.name).join(', ')+'</b> t’attendai'+(st.allies.length>1?'ent':'t')+' ici.',[['Au combat !']],picOf(st.allies[0].name))}}
  busy=false;hud();armHint()
- if(!S.p){await wait(500);coach('Trop fort pour toi…<br>Mais il craint la <b>glace</b> !',1);hintMove=findMoveOf(1)||findMove();hintAt=performance.now()}
+ if(!S.p)S.tm=0
+ else if(S.p===1&&S.r===0){await wait(400);tip('palier','Chaque <b>palier</b> compte 3 salles. La 3ᵉ cache un <b>gardien</b>. Plus haut : monstres plus forts, meilleur butin.')}
 }
 function portrait(pic){const c=document.createElement('canvas');c.width=pic.width;c.height=pic.height;c.className='pic';c.getContext('2d').drawImage(pic,0,0);return c}
 // returns [gold, extra-items html]
@@ -1002,7 +1018,7 @@ async function knockout(){
  G.stars++;flyer(arenaPt(foeX(),GY-30),starTarget(),'#ffd970',150,650,7);setTimeout(()=>{bumpStars();hud();tone(1200,.2)},800)
  if(!flee)await tween(view,{a:0,dy:12},300,E.in)
  if(items)float(foeX(),GY-46,'+ '+items.replace(/<[^>]+>/g,'').trim(),'#ffe9a0',1)
- if(!S.p){G.tuto=1;G.garou=0;save();await wait(1500);await panel('Le loup s’enfuit…','Tu repars avec <b>'+n+' or</b>, mais sans compagnon.<br>Seul, Slim est <b>très faible</b> : capture vite des monstres pour t’aider !',[['Entrer dans la tour']],flee?SP.flee_pic:wolfPic);return nextRoom()}
+ if(!S.p){G.tuto=1;G.garou=0;save();await wait(1500);await panel('Garou est vaincu','Blessé, il s’enfuit dans la nuit en lâchant <b>'+n+' or</b>.<br>Seul, Slim est <b>très faible</b> : capture vite des monstres pour t’aider !',[['Entrer dans la tour']],flee?SP.flee_pic:wolfPic);return nextRoom()}
  await wait(1500)
  nextRoom(items)
 }
@@ -1013,7 +1029,12 @@ async function nextRoom(items){
  G.best=Math.max(G.best,S.p);let gem=-1
  if(S.p%3===0){const miss=[0,1,2,3].filter(e=>!inv.crystals.includes(e));if(miss.length){gem=miss[rnd(miss.length)];giveCrystal(gem)}}
  save();busy=true;hud();confetti()
- const c=await panel(SP.level_up_banner?'Palier '+S.p:'Palier '+S.p+' terminé !',(SP.level_up_banner?'<img class="lvl" src="'+SPR.level_up_banner+'" alt="">':'')+(gem>=0?img(CRY_URL[gem],26)+' <b style="color:'+ELEM[gem].fx+'">'+cryName(gem)+' !</b><br>':'')+(items?items+'<br>':'')+'<div class="choice">Slim · <b>'+S.hp+' / '+S.max+' PV</b></div>',[['↑ Monter au palier '+(S.p+1)],['Feu de camp · 1 torche ('+G.torch+')',G.torch<1]])
+ const LT=SP.level_up_banner?'Palier '+S.p:'Palier '+S.p+' terminé !',LB=(SP.level_up_banner?'<img class="lvl" src="'+SPR.level_up_banner+'" alt="">':'')+(gem>=0?img(CRY_URL[gem],26)+' <b style="color:'+ELEM[gem].fx+'">'+cryName(gem)+' !</b><br>':'')+(items?items+'<br>':'')+'<div class="choice">Slim · <b>'+S.hp+' / '+S.max+' PV</b></div>'
+ if(tipOn('camp')){(G.learn??={}).camp=1;if(G.torch<1)G.torch=1;save()
+  await panel(LT,LB,[['Continuer']])
+  const c0=await panel('Le feu de camp','Entre deux paliers, tu peux <b>allumer un feu de camp</b> avec une torche :<p>· toute l’équipe récupère <b>tous ses PV</b><br>· un <b>marchand</b> passe (potions, œufs, torches…)<br>· tu peux faire <b>couver un œuf</b></p>Sinon, tu montes directement… sans soin.',[['Allumer le feu · 1 torche'],['Monter sans se reposer']],null,false,'parch')
+  if(c0===0){G.torch--;return goCamp()}S.p++;S.r=0;return enterRoom()}
+ const c=await panel(LT,LB,[['↑ Monter au palier '+(S.p+1)],['Feu de camp · 1 torche ('+G.torch+')',G.torch<1]])
  if(c===1){G.torch--;return goCamp()}
  S.p++;S.r=0;enterRoom()
 }
@@ -1042,7 +1063,7 @@ async function gameOver(){
 /* ---------- juice ---------- */
 function banner(text){const b=$('banner');b.textContent=text;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
 function coach(html,step){const c=$('coach');if(!html){c.classList.remove('show');return}if(step&&S.coach[step])return;if(step)S.coach[step]=1;c.innerHTML=html;c.classList.add('show')}
-$('coach').onclick=()=>coach()
+$('coach').onclick=e=>{if(e.target.classList.contains('skip')){G.skip=1;save()}coach()}
 const starTarget=()=>{const b=$('stars').getBoundingClientRect();return[b.left+16,b.top+19]}
 let coinsFlying=0,goldShown=null
 function coinShower(total,[x,y]){
@@ -1086,7 +1107,8 @@ function panel(title,body,buttons,pic,dismiss,cls='frame'){
  })
 }
 function info(title,body,pic){if(!busy&&!$('modal').open)panel(title,body,[['Fermer']],pic,true,'parch')}
-$('help').onclick=()=>{info('La tour lunaire','<p><b>Combat</b> · glisse une rune vers sa voisine pour en aligner 3. Vise la <b>faiblesse</b> du monstre.</p><p><b>Capture</b> · affaiblis-le sans le mettre K.O., puis lance une <b>étoile</b>.</p><p><b>Paliers</b> · 3 salles puis un gardien. Plus haut : plus fort, plus de butin. Aucun soin gratuit.</p><p><b>Feu de camp</b> · une torche : soin, marchand, couveuse à œufs.</p><p><b>Soigneur</b> soigne l’équipe, le <b>sac</b> double le butin (mais s’il meurt, tu perds tout). Un monstre à 0 PV meurt pour de bon, sauf avec un <b>élixir</b>.</p><p>Si Slim tombe, il revient en bas ; ses monstres l’attendent là où il est tombé.</p>')}
+$('help').onclick=async()=>{if(busy||$('modal').open)return;const c=await panel('La tour lunaire','<p><b>Combat</b> · glisse une rune vers sa voisine pour en aligner 3. Vise la <b>faiblesse</b> du monstre.</p><p><b>Capture</b> · affaiblis-le sans le mettre K.O., puis lance une <b>étoile</b>.</p><p><b>Paliers</b> · 3 salles puis un gardien. Plus haut : plus fort, plus de butin. Aucun soin gratuit.</p><p><b>Feu de camp</b> · une torche : soin, marchand, couveuse à œufs.</p><p><b>Soigneur</b> soigne l’équipe, le <b>sac</b> double le butin (mais s’il meurt, tu perds tout). Un monstre à 0 PV meurt pour de bon, sauf avec un <b>élixir</b>.</p><p>Si Slim tombe, il revient en bas ; ses monstres l’attendent là où il est tombé.</p>',[['Fermer'],['Nouvelle partie']],null,true,'parch')
+ if(c===1&&await panel('Nouvelle partie ?','Ta progression, ton or, tes monstres et ton bestiaire seront <b>effacés</b>. Le tutoriel recommencera.',[['Tout effacer'],['Annuler']],null,true,'parch')===0){save=()=>{};['slimland-save','slimland-inv','slimland-dex'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}}
 $('team').onclick=()=>{info('Équipe de Slim',(G.garou?'<p>'+img(wolfPic.toDataURL(),28)+' <b>Garou</b> · dégâts ×3</p>':'')+'<p>'+img(slimPreview(S.aff).toDataURL(),28)+' <b>Slim</b> · '+S.hp+' / '+S.max+' PV · '+ELEM[S.aff].name+' ×1,5</p>'+S.allies.map(a=>{const r=roleOf(a.name);return '<p>'+img(picUrl(a.name),24)+' <b>'+a.name+'</b> · '+a.hp+'/'+a.max+' PV · '+(r==='healer'?'soigneur':r==='bag'?'sac':'renforce '+ELEM[a.power].name.toLowerCase())+'</p>'}).join('')+(G.stranded.length?'<p>⚑ En attente : '+G.stranded.map(s=>s.allies.map(a=>a.name).join(', ')+' (palier '+s.p+')').join(' · ')+'</p>':''))}
 $('stars').onclick=()=>{if(!busy&&!$('modal').open)inventory(false)}
 $('capture').onclick=()=>S.camp?openShop():throwStar()
@@ -1123,6 +1145,7 @@ function campfire(){
  campT0=performance.now();sel=null;hintMove=null
  busy=false;save();hud();tone(392,.3);tone(523,.4,'triangle',.1,.15)
  burst(...cellPt(5.3,3),'#ffb43a',18)
+ setTimeout(()=>tip('camp1','Ton équipe est soignée. Touche la <b>marchande</b> pour voir ses objets.'),900)
  return new Promise(r=>campRes=r)
 }
 async function leaveCamp(){
@@ -1194,7 +1217,7 @@ function openShop(){
    b.innerHTML=img(it.url,22)+'<span><b>'+it.name+'</b><small>'+it.desc+'</small></span><em class="pr">'+(o.qty?img(COIN_URL,12)+' '+o.price:'épuisé')+'</em>'
    b.onclick=()=>{if(G.gold<o.price||!o.qty)return;G.gold-=o.price;o.qty--;G[o.k]++;tone(880,.1);tone(1320,.15,'triangle',.08,.08);save();hud();draw('Acheté : '+it.name+' !')}
    sh.append(b)})
-  const go=document.createElement('button');go.className='primary';go.textContent='Retour au feu';go.onclick=()=>{m.close();tone(540)}
+  const go=document.createElement('button');go.className='primary';go.textContent='Retour au feu';go.onclick=()=>{m.close();tone(540);setTimeout(()=>tip('camp2','Touche le <b>feu</b> pour la <b>couveuse</b> : un œuf y éclot en temps réel, même jeu fermé.'),300)}
   m.append(d,sh,go);m.oncancel=null;if(!m.open)m.showModal()}
  draw();tone(500,.08)
 }
@@ -1216,7 +1239,7 @@ function openNest(){
     b.innerHTML=k?img(ITEMS[k].url,26)+'<span>Placer '+(k==='rare'?'l’œuf rare':'un œuf')+'</span><small>'+fmt(HATCH[k])+'</small>':'<span>Vide</span><small>Achète un œuf</small>'
     if(k)b.onclick=()=>{G[k]--;G.incub.push({kind:k,until:Date.now()+HATCH[k]});tone(520,.2);save();hud();draw()}}
    nest.append(b)}
-  const go=document.createElement('button');go.className='primary';go.textContent='Retour au feu';go.onclick=()=>{clearInterval(iv);m.close();tone(540)}
+  const go=document.createElement('button');go.className='primary';go.textContent='Retour au feu';go.onclick=()=>{clearInterval(iv);m.close();tone(540);setTimeout(()=>tip('camp3','Quand tu es prêt, touche <b>Repartir</b> pour monter au palier suivant.'),300)}
   m.append(d,nest,go);m.oncancel=()=>clearInterval(iv);if(!m.open)m.showModal()}
  iv=setInterval(()=>{const m=$('modal');if(!m.open){clearInterval(iv);return}for(const s of m.querySelectorAll('.tm')){const e=G.incub[+s.dataset.i],left=e?e.until-Date.now():0;if(left<=0){draw();break}s.textContent=fmt(left)}},5000)
  draw();tone(500,.08)
@@ -1315,11 +1338,11 @@ function boot2(d){
  }
  if(G.run&&G.run.p!=null){S=G.run;S.coach??={};S.hp=Math.max(1,S.hp);fillFresh();if(S.camp)return goCamp();return enterRoom()}
  S={aff:inv.equip,p:1,r:0,room:0,poison:0,hp:100,max:100,allies:[],dex:[],met:[],camp:2};foe=null;fillFresh();hud()
- ;(G.tuto?prepare():intro().then(()=>1)).then(a=>newRun(a))
+ ;(G.tuto?prepare():intro().then(s=>{if(!s)return 1;G.tuto=1;G.garou=1;G.skip=1;save();return prepare()})).then(a=>newRun(a))
 }
 function intro(){if(SPR.logo)return new Promise(res=>{const m=$('modal');m.className='title';m.innerHTML='';const i=new Image();i.src=SPR.logo;i.className='logo';i.alt='The Rise of the Fallen Slim'
  const d=document.createElement('div');d.className='body';d.innerHTML='Un sorcier a changé Slim en petite gelée.<br>Pour retrouver sa forme, il doit gravir la <b>tour lunaire</b>…<br>mais un loup-garou garde l’entrée.'
- const b=document.createElement('button');b.className='primary';b.textContent='Commencer';b.onclick=()=>{m.close();tone(540);res(0)};m.oncancel=e=>e.preventDefault();m.append(i,b);m.showModal()})
+ const b=document.createElement('button');b.className='primary';b.textContent='Commencer';b.onclick=()=>{m.close();tone(540);res(0)};const sk=document.createElement('button');sk.className='skipt';sk.textContent='Passer le tutoriel';sk.onclick=()=>{m.close();tone(540);res(1)};m.oncancel=e=>e.preventDefault();m.append(i,b,sk);m.showModal()})
  return panel('The Rise of the Fallen Slim','Un sorcier a changé Slim en petite gelée.<br>Pour retrouver sa forme, il doit gravir la <b>tour lunaire</b>…<br>mais un loup-garou garde l’entrée.',[['Commencer']],null,false,'parch')}
 async function drink(){
  if(busy||G.potion<1||S.hp>=S.max)return
