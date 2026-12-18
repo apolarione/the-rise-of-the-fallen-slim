@@ -49,10 +49,10 @@ Le script régénère `index.html` à la racine du dépôt. Ouvre-le ensuite dan
   - `camp.js` : feu de camp, marchand, couveuse.
   - `spr.js` : chargement des sprites, icônes, descriptions des objets.
   - `c.js` : écran titre et démarrage.
-- `src/patch7.py` à `src/patch17.py` : ils assemblent les fichiers ci-dessus puis appliquent, dans l'ordre, les modifications faites ensuite (équilibrage, tutoriel, Garou, sac…). Chaque patch remplace un morceau de texte exact et s'arrête avec une erreur si ce morceau a changé.
+- `src/patch7.py` à `src/patch18.py` : ils assemblent les fichiers ci-dessus puis appliquent, dans l'ordre, les modifications faites ensuite (équilibrage, tutoriel, Garou, sac…). Chaque patch remplace un morceau de texte exact et s'arrête avec une erreur si ce morceau a changé.
 - `src/build.py` : intègre les images (`spr2/`, `rooms/`, `wolf/`, `slim.webp`) et la police (`font/`) dans `index.html`.
 - `src/live_edits.json` : petits réglages de position des monstres.
 
-Pour un petit changement, le plus simple est de modifier le fichier de `src/p7/` concerné, puis de relancer `sh src/build.sh`. Si le build s'arrête sur un `AssertionError` dans un patch, c'est que le texte que ce patch cherche a été modifié : adapte le patch (ou applique ta modification dans un nouveau patch, comme `patch18.py`, ajouté à la fin de `build.sh`).
+Pour un petit changement, le plus simple est de modifier le fichier de `src/p7/` concerné, puis de relancer `sh src/build.sh`. Si le build s'arrête sur un `AssertionError` dans un patch, c'est que le texte que ce patch cherche a été modifié : adapte le patch (ou applique ta modification dans un nouveau patch, comme `patch19.py`, ajouté à la fin de `build.sh`).
 
 Pense à pousser à la fois `src/` et le nouvel `index.html`.

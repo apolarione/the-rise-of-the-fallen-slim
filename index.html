@@ -899,7 +899,9 @@ async function foeAttack(){
  if(wt&&S.gh<=0)await wolfDown()
  const fy=GY-foe.pic.height*foe.s-(foe.fly?14:0)
  if(foe.ab==='drain'){const h=Math.min(foe.life-foe.hp,Math.ceil(foe.atk/2));if(h>0){foe.hp+=h;float(foeX(),fy,'+'+h,'#7dffc6',1);tone(500,.15)}}
- if(foe.ab==='greedy'&&G.stars>0){G.stars--;bumpStars();float(slimX(),GY-80,'−★','#ffd970',1);tone(300,.2,'square',.05)}
+ if(foe.ab==='greedy'&&G.stars>0){G.stars--;bumpStars();hud();flyer(starTarget(),arenaPt(foeX(),GY-30),'#ffd970',0,700,7);tone(300,.2,'square',.05)
+  await wait(700);float(foeX(),GY-40,'Vol d’étoile !','#ffd970',1);view.hit=performance.now();tone(200,.25,'square',.05);await wait(500)
+  coach('Le <b>Coffre vorace</b> t’a volé<br>une '+img(starIcon.toDataURL(),15)+' <b>étoile</b>&nbsp;!<p>À chacune de ses attaques,<br>il en vole une.<br>Bats-le vite&nbsp;!</p>','thief')}
  if(foe.ab==='rage'){foe.atk+=3;float(foeX(),fy,'Rage !','#ff8a3d',1)}
  if(foe.ab==='poison'&&!tgt&&!wt){S.poison=3;float(slimX(),GY-62,'Poison','#a6ff7d',1)}
  if(foe.ab==='web'){const free=grid.flat().filter(o=>!o.web&&!o.sp).sort(()=>Math.random()-.5).slice(0,2);free.forEach(o=>{o.web=1;o.sc=.7;tween(o,{sc:1},250,E.back)});float(foeX(),fy,'Toile','#e8e0ff',1);tone(240,.2,'sine',.06)}
