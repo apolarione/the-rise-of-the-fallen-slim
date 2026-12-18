@@ -988,7 +988,7 @@ async function enterRoom(){
  await tween(view,{sc:1,a:1,dx:0},450,E.back)
  float(foeX(),GY+16,guard?'Gardien !':dex.includes(foe.name)?foe.name:'Nouveau !',guard?'#ff9a6b':dex.includes(foe.name)?'#fff':'#7dffc6',1)
  if(S.p&&S.r===0){const i=G.stranded.findIndex(s=>s.p===S.p)
-  if(i>=0&&S.allies.length<2){const st=G.stranded.splice(i,1)[0],back=st.allies.splice(2-S.allies.length);if(back.length)G.stranded.push({p:S.p,allies:back});S.allies.push(...st.allies);save();hud()
+  if(i>=0&&S.allies.length<TEAM){const st=G.stranded.splice(i,1)[0],back=st.allies.splice(TEAM-S.allies.length);if(back.length)G.stranded.push({p:S.p,allies:back});S.allies.push(...st.allies);save();hud()
    await panel('Retrouvailles !','<b>'+st.allies.map(a=>a.name).join(', ')+'</b> t’attendai'+(st.allies.length>1?'ent':'t')+' ici.',[['Au combat !']],picOf(st.allies[0].name))}}
  busy=false;hud();armHint()
  if(!S.p)S.tm=0
@@ -1005,9 +1005,10 @@ function loot(){
  else if(bag&&Math.random()<.25){G.potion++;out.push(img(ITEMS.potion.url)+' Potion')}
  save();return[n,out.join(' · ')]
 }
+const TEAM=3
 async function addAlly(a,pic){
- if(S.allies.length<2){S.allies.push(a);return 1}
- const c=await panel('Équipe pleine','Slim ne peut garder<br>que <b>2 monstres</b>.<p>Qui relâcher&nbsp;?</p>',[...S.allies.map(x=>[img(picUrl(x.name),22)+' '+x.name]),[img(picUrl(a.name),22)+' '+a.name+' (nouveau)']],pic||picOf(a.name))
+ if(S.allies.length<TEAM){S.allies.push(a);return 1}
+ const c=await panel('Équipe pleine','Slim ne peut garder<br>que <b>'+TEAM+' monstres</b>.<p>Qui relâcher&nbsp;?</p>',[...S.allies.map(x=>[img(picUrl(x.name),22)+' '+x.name]),[img(picUrl(a.name),22)+' '+a.name+' (nouveau)']],pic||picOf(a.name))
  if(c>=0&&c<S.allies.length){S.allies.splice(c,1,a);save();hud();return 1}
  return 0
 }
@@ -1124,7 +1125,7 @@ function panel(title,body,buttons,pic,dismiss,cls='frame'){
  })
 }
 function info(title,body,pic){if(!busy&&!$('modal').open)panel(title,body,[['Fermer']],pic,true,'parch')}
-$('help').onclick=async()=>{if(busy||$('modal').open)return;const c=await panel('La tour lunaire','<p><b>Combat</b> · glisse une rune vers sa voisine pour en aligner 3. Vise la <b>faiblesse</b> du monstre.</p><p><b>Capture</b> · affaiblis-le sans le mettre K.O., puis lance une <b>étoile</b>.</p><p><b>Paliers</b> · 3 salles puis un gardien. Plus haut : plus fort, plus de butin. Aucun soin gratuit.</p><p><b>Feu de camp</b> · une torche : soin, marchand, couveuse à œufs.</p><p><b>Soigneur</b> soigne l’équipe, le <b>sac</b> double le butin (mais s’il meurt, tu perds tout). Slim garde <b>2 monstres</b> au plus. Un monstre à 0 PV meurt pour de bon, Garou aussi. Le <b>sac</b> en combat contient potions et élixirs.</p><p>Si Slim tombe, il revient en bas ; ses monstres l’attendent là où il est tombé.</p>',[['Fermer'],['Nouvelle partie']],null,true,'parch')
+$('help').onclick=async()=>{if(busy||$('modal').open)return;const c=await panel('La tour lunaire','<p><b>Combat</b> · glisse une rune vers sa voisine pour en aligner 3. Vise la <b>faiblesse</b> du monstre.</p><p><b>Capture</b> · affaiblis-le sans le mettre K.O., puis lance une <b>étoile</b>.</p><p><b>Paliers</b> · 3 salles puis un gardien. Plus haut : plus fort, plus de butin. Aucun soin gratuit.</p><p><b>Feu de camp</b> · une torche : soin, marchand, couveuse à œufs.</p><p><b>Soigneur</b> soigne l’équipe, le <b>sac</b> double le butin (mais s’il meurt, tu perds tout). Slim garde <b>3 monstres</b> au plus. Un monstre à 0 PV meurt pour de bon, Garou aussi. Le <b>sac</b> en combat contient potions et élixirs.</p><p>Si Slim tombe, il revient en bas ; ses monstres l’attendent là où il est tombé.</p>',[['Fermer'],['Nouvelle partie']],null,true,'parch')
  if(c===1&&await panel('Nouvelle partie ?','Ta progression, ton or, tes monstres et ton bestiaire seront <b>effacés</b>. Le tutoriel recommencera.',[['Tout effacer'],['Annuler']],null,true,'parch')===0){save=()=>{};['slimland-save','slimland-inv','slimland-dex'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}}
 $('team').onclick=()=>{info('Équipe de Slim',(G.garou?'<p>'+img(wolfPic.toDataURL(),28)+' <b>Garou</b> · '+(S.gh>0?S.gh+' / '+S.gm+' PV · dégâts ×3':'mort')+'</p>':'')+'<p>'+img(slimPreview(S.aff).toDataURL(),28)+' <b>Slim</b> · '+S.hp+' / '+S.max+' PV · '+ELEM[S.aff].name+' ×1,5</p>'+S.allies.map(a=>{const r=roleOf(a.name);return '<p>'+img(picUrl(a.name),24)+' <b>'+a.name+'</b> · '+a.hp+'/'+a.max+' PV · '+(r==='healer'?'soigneur':r==='bag'?'sac':'renforce '+ELEM[a.power].name.toLowerCase())+'</p>'}).join('')+(G.stranded.length?'<p>⚑ En attente : '+G.stranded.map(s=>s.allies.map(a=>a.name).join(', ')+' (palier '+s.p+')').join(' · ')+'</p>':''))}
 $('stars').onclick=()=>{if(!busy&&!$('modal').open)inventory(false)}

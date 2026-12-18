@@ -10,9 +10,10 @@ rep(" G.stars++;flyer(arenaPt(foeX(),GY-30),starTarget(),'#ffd970',150,650,7);se
     " if(foe.guard){G.stars++;flyer(arenaPt(foeX(),GY-30),starTarget(),'#ffd970',150,650,7);setTimeout(()=>{bumpStars();hud();tone(1200,.2)},800)}")
 t,n=re.subn(r"\['stars',(\d+)\]",lambda m:"['stars',"+str(int(m.group(1))*2+6)+"]",t);assert n>=2,n
 # ---- team of 2
-rep("async function captured(){","""async function addAlly(a,pic){
- if(S.allies.length<2){S.allies.push(a);return 1}
- const c=await panel('Équipe pleine','Slim ne peut garder<br>que <b>2 monstres</b>.<p>Qui relâcher&nbsp;?</p>',[...S.allies.map(x=>[img(picUrl(x.name),22)+' '+x.name]),[img(picUrl(a.name),22)+' '+a.name+' (nouveau)']],pic||picOf(a.name))
+rep("async function captured(){","""const TEAM=3
+async function addAlly(a,pic){
+ if(S.allies.length<TEAM){S.allies.push(a);return 1}
+ const c=await panel('Équipe pleine','Slim ne peut garder<br>que <b>'+TEAM+' monstres</b>.<p>Qui relâcher&nbsp;?</p>',[...S.allies.map(x=>[img(picUrl(x.name),22)+' '+x.name]),[img(picUrl(a.name),22)+' '+a.name+' (nouveau)']],pic||picOf(a.name))
  if(c>=0&&c<S.allies.length){S.allies.splice(c,1,a);save();hud();return 1}
  return 0
 }
@@ -22,7 +23,7 @@ rep("'Rejoint l’équipe · <b>'+max+' PV</b><br>'","(kept?'Rejoint l’équipe
 rep("b.onclick=()=>{if(SP.egg_hatch?.width&&!b.dataset.go)","b.onclick=async()=>{if(SP.egg_hatch?.width&&!b.dataset.go)")
 rep("G.incub.splice(i,1);const a=hatchling(e.kind);S.allies.push(a);S.dex.push(a.name);","G.incub.splice(i,1);const a=hatchling(e.kind);S.dex.push(a.name);const kept=await addAlly(a);")
 rep("draw(img(byName(a.name).url,48)+'<br><b>'+a.name+'</b> est né !'+(isNew?' <b class=\"new\">Nouveau</b>':''))","draw(img(byName(a.name).url,48)+'<br><b>'+a.name+'</b> est né !'+(isNew?' <b class=\"new\">Nouveau</b>':'')+(kept?'':'<br>Il retourne à la nature.'))")
-rep("if(i>=0){const st=G.stranded.splice(i,1)[0];S.allies.push(...st.allies);save();hud()","if(i>=0&&S.allies.length<2){const st=G.stranded.splice(i,1)[0],back=st.allies.splice(2-S.allies.length);if(back.length)G.stranded.push({p:S.p,allies:back});S.allies.push(...st.allies);save();hud()")
+rep("if(i>=0){const st=G.stranded.splice(i,1)[0];S.allies.push(...st.allies);save();hud()","if(i>=0&&S.allies.length<TEAM){const st=G.stranded.splice(i,1)[0],back=st.allies.splice(TEAM-S.allies.length);if(back.length)G.stranded.push({p:S.p,allies:back});S.allies.push(...st.allies);save();hud()")
 # ---- death is final (allies and Garou for the run)
 t,n=re.subn(r" if\(G\.elixir>0\)\{G\.elixir--;a\.hp=Math\.ceil\(a\.max/2\);[^\n]*?return\}\n","",t);assert n==1
 t,n=re.subn(r" if\(G\.elixir>0\)\{G\.elixir--;S\.gh=Math\.ceil\(S\.gm/2\);[^\n]*?return\}\n","",t);assert n==1
@@ -36,7 +37,7 @@ rep("if(G.garou&&SP.garou_sleep){const i=Math.floor(t/520)%4;g.drawImage(SP.garo
 rep("const spots=G.garou?","const spots=wolfUp()?")
 rep("(S.gh>0?S.gh+' / '+S.gm+' PV · dégâts ×3':'à terre jusqu’au feu de camp')","(S.gh>0?S.gh+' / '+S.gm+' PV · dégâts ×3':'mort')")
 rep("le frappent aussi&nbsp;:<br>s’il tombe, il se relève<br>au prochain '+img(FIRE_URL,16)+' <b>feu de camp</b>.","le frappent aussi&nbsp;:<br>s’il meurt, il ne reviendra pas<br>de cette ascension.")
-rep("Un monstre à 0 PV meurt pour de bon, sauf avec un <b>élixir</b>.","Slim garde <b>2 monstres</b> au plus. Un monstre à 0 PV meurt pour de bon, Garou aussi. Le <b>sac</b> en combat contient potions et élixirs.")
+rep("Un monstre à 0 PV meurt pour de bon, sauf avec un <b>élixir</b>.","Slim garde <b>3 monstres</b> au plus. Un monstre à 0 PV meurt pour de bon, Garou aussi. Le <b>sac</b> en combat contient potions et élixirs.")
 # ---- elixir = full heal for a creature
 rep("ITEMS.elixir.desc='Sauve un monstre<br>de la mort'","ITEMS.elixir.desc='Soigne un monstre<br>'+H+' tous ses PV'")
 rep("desc:'Sauve un monstre de la mort'","desc:'Soigne tous les PV d’un monstre'")

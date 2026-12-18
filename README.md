@@ -24,7 +24,7 @@ La progression (or, objets, œufs, équipe, bestiaire) est sauvegardée dans le 
 - Capture un monstre affaibli en lui lançant une étoile.
 - Chaque palier compte 3 salles, et la 3ᵉ salle a un gardien.
 - Le feu de camp coûte une torche. Il soigne, attire un marchand et fait couver les œufs (en temps réel).
-- Slim garde 2 monstres au plus. Un monstre qui meurt est perdu, Garou aussi (jusqu'à la prochaine ascension).
+- Slim garde 3 monstres au plus. Un monstre qui meurt est perdu, Garou aussi (jusqu'à la prochaine ascension).
 - En combat, le sac contient les potions (+40 PV pour Slim) et les élixirs (tous les PV d'un monstre).
 - Si Slim meurt, il retourne au bas de la tour.
 
