@@ -1,0 +1,7 @@
+#!/bin/sh
+# Rebuilds ../index.html from the sources in this folder.
+set -e
+cd "$(dirname "$0")"
+for p in 7 8 9 10 11 12 13 14 15 16 17; do python3 patch$p.py >/dev/null; done
+python3 build.py
+rm -f template.html

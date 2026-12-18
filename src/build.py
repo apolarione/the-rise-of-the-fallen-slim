@@ -1,0 +1,9 @@
+import base64,json
+t=open('template.html').read()
+rooms={n:'data:image/webp;base64,'+base64.b64encode(open(f'rooms/{n}.webp','rb').read()).decode() for n in ['rdc','cachots','armurerie','sous-sol','pompes','citerne','etage-01','bibliotheque','observatoire']}
+out=t.replace('__SLIM__',base64.b64encode(open('slim.webp','rb').read()).decode()).replace('__WOLF__',base64.b64encode(open('wolf/wolf.webp','rb').read()).decode()).replace('__ROOMS__',json.dumps(rooms)).replace('__FONT__',base64.b64encode(open('font/slimserif.ttf','rb').read()).decode())
+import glob,os
+spr={os.path.basename(f)[:-4]:'data:image/'+f[-3:]+';base64,'+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob('spr2/*.png')+glob.glob('spr2/*.gif'))}
+out=out.replace('__SPR__',json.dumps(spr))
+open('../index.html','w').write(out)
+print('ok',len(out))
