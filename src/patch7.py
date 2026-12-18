@@ -20,7 +20,7 @@ let COIN_URL=outline(coin,'#3a2205').toDataURL()
 const ITEMS={torch:{name:'Torche',short:'torches',desc:'Allume un feu de camp',pic:torchS},potion:{name:'Potion',short:'potions',desc:'+40 PV à Slim, en combat',pic:potionS},elixir:{name:'Élixir de vie',short:'élixirs',desc:'Sauve un monstre de la mort',pic:elixirS},stars:{name:'Étoile',short:'étoiles',desc:'Pour capturer',pic:null},egg:{name:'Œuf commun',short:'œufs',desc:'Éclot en 1 h au-dessus du feu',pic:eggS},rare:{name:'Œuf rare',short:'œufs rares',desc:'Éclot en 3 h · monstre puissant',pic:rareS}}
 const RUNES=[""")
 rep("const ICON_URL=ICONS.map(c=>c.toDataURL())","const ICON_URL=ICONS.map(c=>c.toDataURL())\nITEMS.stars.pic=star;for(const k in ITEMS)ITEMS[k].url=outline(ITEMS[k].pic,'#1a0f22').toDataURL()")
-rep("function saveInv(){","""let G={gold:10,stars:3,torch:2,potion:1,elixir:0,egg:0,rare:0,incub:[],stranded:[],best:0,started:0,run:null}
+rep("function saveInv(){","""let G={gold:10,stars:4,torch:2,potion:1,elixir:0,egg:0,rare:0,incub:[],stranded:[],best:0,started:0,run:null}
 try{const v=JSON.parse(localStorage.getItem('slimland-save'));if(v)G={...G,...v}}catch(e){}
 function save(){G.run=S&&S.p&&!S.dead&&S.camp!==2?{...S}:null;try{localStorage.setItem('slimland-save',JSON.stringify(G))}catch(e){}}
 function saveInv(){""")
