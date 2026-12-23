@@ -3,7 +3,83 @@
 Refonte SF de *The Rise of the Fallen Slim* (repo `game/`, build : `sh src/build.sh`).
 Auteur : session Game Designer. Destinataires : Developpeur (intégration) et Graphiste (pixel art).
 
-**Règle d'or :** on garde le cœur du jeu (match-3, capture, ascension par paliers, borne de soin, mort définitive des alliés). On change l'univers, les noms, la DA, et on ajoute **une seule** mécanique propre au robot : la **Surcharge**. Pas d'autre ajout de système dans cette refonte.
+**Règle d'or :** le match-3, le piratage, l'ascension par ponts, les bornes et la perte définitive des alliés restent. Le combat suit la **§ 0 (V2)**, qui prime sur le reste.
+
+---
+
+## 0. V2 : combat et interface (23/12/2026, PRIORITAIRE)
+
+Cette section vient des maquettes de l'utilisateur (`Interface/`) et de ses décisions. **Elle remplace la § 3 (Surcharge), la § 4 (animations) et la § 5 (DA sombre)** partout où elles se contredisent. Les noms, l'univers, les ponts, le piratage et les bornes ne changent pas.
+
+Légende : **[U]** = décidé par l'utilisateur · **[GD]** = choix du Game Designer, modifiable après test.
+
+### 0.1 Boucle de combat (tour par tour) [U]
+**Tour du joueur** (sans chrono)
+1. Il échange deux orbes voisins, comme aujourd'hui (match-3). Un échange valide = 1 coup.
+2. Les orbes détruits **ne blessent plus directement** : ils chargent la jauge **Puissance** [GD].
+3. Entre deux échanges, il peut tirer. Un tir ne consomme pas de coup [GD].
+4. Chaque coup fait avancer la préparation de l'ennemi, visible sur son sprite et sur le compteur (`every`, inchangé).
+
+**Tour de l'ennemi** (compteur à 0)
+L'attaque se joue **en temps réel** et le joueur réagit au bon moment. Puis le tour revient au joueur.
+
+### 0.2 Grille
+- Échange et cascades conservés [U]. Format **6 colonnes × 4 lignes, 4 couleurs** [GD], qui tient dans la maquette.
+- Simulation de 4000 coups au hasard : 5,9 orbes détruits par coup, 6,5 coups possibles en moyenne, 0,2 % de blocage. Avec 3 couleurs : 11,5 orbes par coup, trop chaotique.
+- Les maquettes ne montrent que l'aspect. Leur disposition contient déjà des alignements : ne pas la copier.
+- **Orbes** : aspect par défaut = halo lumineux des maquettes, avec un petit symbole au centre [U]. Un réglage **« Daltonien »** affiche à la place le jeu à grands symboles [GD], car ceux du halo ne se distinguent pas en niveaux de gris. Même taille et mêmes noms de fichiers dans les deux jeux. Symboles originaux. Test en gris à 40 px : exigé pour le jeu Daltonien seulement.
+- **Orbe aligné** : sombre au repos, couleurs vives une fois aligné [U]. Fichiers `-aligne`. L'état vif s'affiche environ 180 ms avant la destruction, à chaque cascade, pour que le joueur voie ce qu'il a réussi [GD].
+
+### 0.3 Jauge Puissance et TIR
+- 7 crans. 1 cran = 3 points. Un orbe = 1 point, ou plus selon le skin (0.5) [GD].
+- **Élément du tir = couleur la plus présente dans la jauge** depuis le dernier tir [U]. Égalité : la dernière couleur jouée. La jauge prend la teinte de cet élément.
+- **Appui court** : tir simple, coûte 1 cran, anim `attaque`.
+- **Appui maintenu** (0,6 s, le bouton se remplit) : tir chargé, vide la jauge, anim `tir-charge`. Dégâts = crans × base × (1 + 0,1 × (crans − 1)). Relâcher trop tôt annule sans rien coûter.
+- Faiblesse : ×2. Base de départ : 6 + 2 × pont, à régler avec le bot.
+- Jauge vide : bouton TIR grisé. La Surcharge automatique du patch22 est supprimée.
+
+### 0.4 SCAN et ESQUIVE
+- **Scan** : anim `scan`, révèle la faiblesse, l'attaque préparée et les PV exacts [U pour la faiblesse]. Une fois par ennemi, gratuit [GD]. Avant le scan, la faiblesse affiche « ? ». Un ennemi déjà dans la base de données est connu d'office.
+- **Tour ennemi** : le bouton TIR devient ESQUIVE et Scan disparaît, comme sur la maquette. Le joueur regarde le bas de l'écran : **le bouton doit donc signaler l'attaque lui-même** (contour qui se resserre, son, vibration).
+- **Esquive** [U] : glisser vers la gauche au bon moment, fenêtre de 300 ms. 0 dégât et +1 cran. Anim `esquive`.
+- **Défense** [GD, l'anim `defense` existe] : appui simple, fenêtre plus large de 500 ms. Dégâts ÷ 2. Choix clair : risque ou sécurité.
+- Raté : dégâts pleins, anim `degats`. Une seule tentative par coup, pour empêcher de marteler.
+- Chaque ennemi a son propre rythme, fixe et mémorisable. Les gardiens enchaînent 2 ou 3 coups, le boss ajoute une feinte.
+- Réglage d'accessibilité : fenêtres ×1,5.
+- Une attaque esquivée n'applique pas son effet (vol, corrosion, filet…).
+
+### 0.5 Skins = couleur du robot [U]
+Le noyau disparaît, le skin prend sa place. Chaque skin a **un seul** avantage.
+
+| Skin | Effet [GD] |
+|---|---|
+| Orange (départ) | tous les orbes chargent +12,5 % |
+| Rouge / Bleu / Jaune / Vert | les orbes Plasma / Cryo / Ion / Bio chargent +50 % |
+| Violet | piratage : +10 points de chance |
+| Rose | une esquive réussie rend 3 PV |
+| Noir | fenêtre d'esquive +25 % |
+| Or (à dessiner) | un tir chargé à 7 crans rend 1 cran |
+
+Orange et les 4 couleurs se valent en moyenne (+50 % sur un orbe sur quatre = +12,5 %). Les skins spéciaux échangent la vitesse de charge contre une capacité : différents, pas plus forts.
+Déblocage par niveau (Bleu au niveau 10 sur la maquette). Il faut donc ajouter l'XP et le niveau du joueur.
+Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques : afficher l'effet du skin choisi. Sur l'écran bloqué : « Débloqué au niveau 10 ».
+
+### 0.6 Interface et DA
+- Les 6 maquettes de `Interface/` sont la **référence** : métal clair, ivoire, brun-noir `#2d2523`, cyan `#08ceea`, orange `#d88a40`. La console sombre du patch21 est abandonnée.
+- **En-tête** : « N° » devient **« VIE »**, les 3 chiffres sont le pourcentage de vie de Pod. Rouge de 0 à 10, orange de 11 à 30, bleu au-dessus [U, consigne transmise par Gaphiste]. Pas de barre de PV en plus. Pod vivant affiche au moins 001 : arrondir au supérieur.
+- **Assets de référence** : `ASSETS/Interface pixel art/`, positions dans son `LISEZMOI.md`. Écran natif 216×384. Plaque de l'ennemi (faiblesse, nom, compteur, PV) et onglet Pirater inclus. Les noms affichés sont ceux de la § 2 : « SIPHON », pas « NOCTILE » comme sur les écrans exemples.
+- **Polices** : `PodTitre.ttf` et `PodTexte.ttf` seulement. Celles des maquettes ne sont pas embarquables (licence).
+- Décors : `Decors/` (étages 01 à 03, portes animées pour passer d'une salle à l'autre). Boss : `Boss/Boss 01/`, phases 1 et 2 avec transition ; il devient le boss du pont 3 [GD]. Drake-X (128 px, trop haut pour la scène de 111 px) est mis en réserve pour un pont plus élevé.
+- Nouvelles anims : `defense`, `esquive`, `mort`, `resurrection`, `scan`, `soin`, `victoire`.
+
+### 0.7 Ordre de travail
+1. Combat : grille 6×4, Puissance, TIR court et maintenu, élément dominant, Scan.
+2. Tour ennemi : ESQUIVE et défense.
+3. Écran de combat selon la maquette, avec PV et ennemi.
+4. Skins, XP, niveaux, écran Skin et migration des sauvegardes (noyau équipé → skin de même couleur).
+5. Décors, portes et boss en 2 phases.
+
+**Critères** : un combat normal dure 4 à 8 coups ; un joueur qui n'esquive jamais peut finir le pont 1 ; un ennemi reste piratable sans mourir d'un tir simple ; 0 erreur console.
 
 ---
 
