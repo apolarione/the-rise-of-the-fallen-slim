@@ -43,3 +43,5 @@ copy(sorted(glob.glob(os.path.join(A, 'Ennemi cube-test', 'cube_test*.png'))), '
 # latest header and turn counter, on top of the first set
 for n, f in (('Interface pixel art - coups ennemi', 'compteur-coups*.png'), ('Interface pixel art - faiblesse icone', 'entete-ennemi.png'), ('Interface pixel art - nom ennemi', 'nom-ennemi.png')):
     for p in glob.glob(os.path.join(A, n, '1x', f)): shutil.copyfile(p, os.path.join(HERE, 'ui', os.path.basename(p))); print(os.path.basename(p))
+# modules of the enemies, unstable orb, missions
+copy([f for f in v('Modules et missions/*/1x/*.png') if not os.path.basename(f)[:-4] in ('icone-missions', *(f'explosion-{i}' for i in range(1, 7)))], 'ui_mod')
