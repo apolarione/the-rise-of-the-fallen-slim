@@ -25,7 +25,8 @@ La progression (crédits, objets, œufs, escouade, base de données) est sauvega
 - Aligne 3 cellules d'un même élément (Plasma, Cryo, Ion, Bio) sur la grille 6×4 : elles chargent la jauge **Puissance** (7 crans). Les cellules de l'élément du noyau équipé chargent 50 % plus vite.
 - **TIR** : appui court = 1 cran ; appui maintenu 0,6 s = toute la jauge, bien plus fort. Le tir prend l'élément le plus présent dans la jauge (×2,5 sur la faiblesse) et ne coûte pas de coup.
 - **Scan** : révèle la faiblesse, l'attaque et les PV d'un ennemi. Gratuit, une fois par ennemi.
-- **Attaque ennemie** : quand le cadre touche le bouton, glisse à gauche pour esquiver (0 dégât, +1 cran) ou appuie pour te défendre (dégâts ÷ 2). Un seul essai par coup. Le menu « ? » permet d'allonger ces temps.
+- **Attaque ennemie** : quand le cadre touche le bouton, glisse à gauche ou à droite pour esquiver (0 dégât, +1 cran) ou appuie pour te défendre (dégâts ÷ 2). Un seul essai par coup. Le menu « ? » permet d'allonger ces temps.
+- **Dynamo** : amélioration permanente vendue à la borne (3 niveaux). La Puissance remonte seule, d'au plus 1 cran entre deux échanges.
 - Pirate un ennemi affaibli en lui lançant une puce.
 - Chaque pont compte 3 salles, et la 3ᵉ salle a un gardien.
 - La borne de recharge coûte une cellule d'énergie. Elle répare l'escouade, attire un marchand et fait éclore les œufs xéno (en temps réel).
@@ -54,10 +55,10 @@ Le script régénère `index.html` à la racine du dépôt. Ouvre-le ensuite dan
   - `camp.js` : feu de camp, marchand, couveuse.
   - `spr.js` : chargement des sprites, icônes, descriptions des objets.
   - `c.js` : écran titre et démarrage.
-- `src/patch7.py` à `src/patch25.py` : ils assemblent les fichiers ci-dessus puis appliquent, dans l'ordre, les modifications faites ensuite (équilibrage, tutoriel, Garou, sac…). Chaque patch remplace un morceau de texte exact et s'arrête avec une erreur si ce morceau a changé.
+- `src/patch7.py` à `src/patch26.py` : ils assemblent les fichiers ci-dessus puis appliquent, dans l'ordre, les modifications faites ensuite (équilibrage, tutoriel, Garou, sac…). Chaque patch remplace un morceau de texte exact et s'arrête avec une erreur si ce morceau a changé.
 - `src/patch19.py` : le robot remplace Slim (animations pose, attaque, dégâts, rafales, tir chargé).
 - `src/patch20.py` : textes SF. `src/patch21.py` : interface SF (palette, police monospace, châssis, décors animés). `src/patch22.py` : Surcharge (retirée par le patch 24), icônes de cellules, icône de station.
-- `src/patch24.py` : combat V2, tour du joueur (grille, Puissance, TIR, Scan, équilibrage). `src/patch25.py` : tour ennemi (rythmes, esquive, défense). `src/robot_d.json` : durées des images du robot, affichées par `robot_sheets.py`.
+- `src/patch24.py` : combat V2, tour du joueur (grille, Puissance, TIR, Scan, équilibrage). `src/patch25.py` : tour ennemi (rythmes, esquive, défense). `src/patch26.py` : esquive des deux côtés et Dynamo. `src/robot_d.json` : durées des images du robot, affichées par `robot_sheets.py`.
 - `src/robot_sheets.py` : convertit les GIF des robots (`../Robot <couleur>/`) en planches `spr2/robot_<couleur>.png`. Il demande Pillow (`pip install pillow`) et ne sert que si les GIF changent.
 - `src/build.py` : intègre les images (`spr2/`, `rooms/`, `wolf/`, `slim.webp`) dans `index.html`.
 - `src/live_edits.json` : petits réglages de position des monstres.

@@ -528,7 +528,7 @@ function drawArena(now){
  const sh=robotSheet(S.aff??1)
  if(sh){
   const hop=Math.max(0,1-(now-view.slimHop)/380),[f,row]=robotFrame(now),k=.86,w=SW*k,h=SH*k
-  const ox=Math.round(X-w/2+Math.sin(hop*Math.PI)*6),oy=Math.round(GY-1-63*k-Math.sin(hop*Math.PI)*10)
+  const ox=Math.round(X-w/2+Math.sin(hop*Math.PI)*6+(row===6&&view.dodgeDir>0?Math.sin(Math.min(1,(now-view.slimAtk)/ROBOT_T[6])*Math.PI)*30:0)),oy=Math.round(GY-1-63*k-Math.sin(hop*Math.PI)*10)
   c.drawImage(sh,f*SW,row*SH,SW,SH,ox,oy,w,h)
   if(row===3&&f>=5&&f<=31&&Math.floor(now/60)%2){c.fillStyle='#ffffff';c.fillRect(Math.round(ox+55*k),Math.round(oy+21*k),3,2);c.fillRect(Math.round(ox+56*k),Math.round(oy+20*k),1,4)}
   if(row===4&&f>=24&&f<=44&&foe&&view.a>0){const bx0=ox+62*k,by0=oy+28*k,[tx]=[Y],ty=GY-Math.min(40,foe.pic.height*foe.s*.5)-(foe.fly?14:0),fl=.6+.4*Math.sin(now/30),col=view.shotCol||ELEM[S.aff].fx
@@ -597,7 +597,7 @@ function drawBoard(now){
   else{g.beginPath();g.arc(P+(b.c+.5)*C,P+(b.r+.5)*C,C*(.6+u*1.2),0,7);g.fill()}}
  g.globalAlpha=1;g.restore()
 }
-function loop(now){stepTweens(now);if(atk)paintAtk(performance.now());if(S){drawArena(now);drawBoard(now)}drawFx(now);requestAnimationFrame(loop)}
+function loop(now){stepTweens(now);if(S)dynamo(now);if(atk)paintAtk(performance.now());if(S){drawArena(now);drawBoard(now)}drawFx(now);requestAnimationFrame(loop)}
 
 /* ---------- ornate frame ---------- */
 const metal=['#07090d','#1b212b','#2c3440','#46505f','#6b7789','#a3afbf','#0f4f5a','#1f8fa0','#3fd6e8','#5ff3ff','#d8fdff']
@@ -770,7 +770,7 @@ function ctlHud(camp){
  $('scan').hidden=camp||!!foe.known||foeTurn;$('scan').disabled=busy
  const f=$('fire');f.classList.toggle('off',!n&&!foeTurn);f.classList.toggle('wait',busy&&!foeTurn)
  f.querySelector('.lab').textContent=foeTurn?'ESQUIVE':'TIR'
- f.querySelector('small').textContent=foeTurn?'◀ glisse : esquive · appuie : défense':n?'maintenir : tir chargé ×'+n:'aligne des cellules'
+ f.querySelector('small').textContent=foeTurn?'◀ glisse ▶ : esquive · appuie : défense':n?'maintenir : tir chargé ×'+n:'aligne des cellules'
 }
 const QM='...11111.../..1111111../.111...111./.11.....11./........11./.......11../......11.../.....11..../.....11..../.........../.....11..../.....11....'
 function hud(){
@@ -826,6 +826,19 @@ function shotDmg(n,e){const weak=e===foe.weak
  let d=n*shotBase()*(1+CHARGE_K*(n-1))*(weak?WEAK_K:1)*(1+.15*allyBonus(e))*(wolfUp()?1.5:1)
  if(!weak)d*=foe.ab==='resist'?.25:foe.ab==='shield'?.5:1
  return Math.max(1,Math.round(d))}
+// at most one notch between two swaps: S.dyn counts it and is saved with the run
+const DYN_S=[0,40,30,20],DYN_PRICE=[40,90,160]
+let dynAt=0,dynSave=0,dynHud=0
+const dynOn=()=>G.dyn>0&&S&&S.p>0&&foe&&foe.hp>0&&!busy&&!foeTurn&&!S.camp&&!document.hidden&&!$('modal').open&&!$('coach').classList.contains('show')&&(S.dyn||0)<PW_NOTCH&&pwOf().pts<PW_MAX
+function dynamo(now){
+ const dt=Math.min(100,now-dynAt);dynAt=now;if(!(dt>0)||!dynOn())return
+ const w=pwOf(),was=notches(),s=w.by.reduce((a,b)=>a+b),g=Math.min(PW_NOTCH*dt/1000/DYN_S[G.dyn],PW_NOTCH-(S.dyn||0),PW_MAX-w.pts)
+ S.dyn=(S.dyn||0)+g;w.pts+=g;if(PW_NOTCH-S.dyn<1e-6)w.pts=+w.pts.toFixed(4)
+ if(s>0)w.by=w.by.map(v=>v*(s+g)/s);else w.by[w.last]+=g
+ const up=notches()>was||S.dyn>=PW_NOTCH
+ if(up||now-dynHud>200){dynHud=now;ctlHud(false)}
+ if(up||now-dynSave>1000){dynSave=now;save()}
+}
 let wantShot=null
 function askShot(charged){if(!foe||S.camp||foe.hp<=0||foeTurn)return
  if(busy){wantShot=charged?2:1;return}return shoot(charged)}
@@ -929,7 +942,7 @@ async function trySwap(a,b){
   await Promise.all([tween(A,{x:a[1],y:a[0]},170,E.io),tween(B,{x:b[1],y:b[0]},170,E.io)])
   busy=false;hud();armHint();return
  }
- await resolve([a,b])
+ S.dyn=0;await resolve([a,b])
  await Promise.all(pending);pending=[]
  await endTurn(true)
 }
@@ -961,17 +974,17 @@ const inWin=(k,t)=>{const o=t-atk.beat,m=winMul();return o>=WIN[k][0]*m&&o<=WIN[
 function foePress(x){if(!atk||atk.used)return
  press={k:'esq',t:performance.now(),x,last:x,n:atk};press.tm=setTimeout(foeSettle,180)}
 function foeSettle(){if(!press||press.k!=='esq')return
- if(press.x-press.last>8&&!press.ext){press.ext=1;press.tm=setTimeout(foeSettle,120);return}
+ if(Math.abs(press.x-press.last)>8&&!press.ext){press.ext=1;press.tm=setTimeout(foeSettle,120);return}
  foeRelease()}
-function foeSlide(x){press.last=x;if(press.x-x<22)return
- const p=press;dropPress();react('dodge',p)}
+function foeSlide(x){press.last=x;if(Math.abs(press.x-x)<22)return
+ const p=press;p.dir=x>p.x?1:-1;dropPress();react('dodge',p)}
 function foeRelease(){const p=press;dropPress();react('def',p)}
 // judged on the instant the finger lands, so a slow slide gets the same window as a fast one
 function react(k,p){
  if(!atk||atk.used||p.n!==atk)return;atk.used=1
  const y=GY-62
  if(atk.feint){burnt=1;float(slimX(),y,'Feinte !','#ff9ab0',1);tone(160,.15,'square',.05);return}
- if(inWin(k,p.t)){atk.ok=k;view.robotAct=k==='dodge'?6:7;view.slimAtk=performance.now();buzz(k==='dodge'?[15,20,15]:20)
+ if(inWin(k,p.t)){atk.ok=k;view.dodgeDir=p.dir||-1;view.robotAct=k==='dodge'?6:7;view.slimAtk=performance.now();buzz(k==='dodge'?[15,20,15]:20)
   float(slimX(),y,k==='dodge'?'Esquivé !':'Défense','#5ff3ff',1);tone(k==='dodge'?1050:520,.16,'triangle',.1);if(k==='dodge')tone(1400,.16,'triangle',.08,.07)}
  else{float(slimX(),y,p.t<atk.beat?'Trop tôt':'Trop tard','#ff9ab0',1);tone(160,.15,'square',.05)}
  paintAtk(performance.now())}
@@ -993,7 +1006,7 @@ function paintAtk(now){const r=fire.querySelector('.ring');if(!atk){fire.classNa
 const coachGone=async()=>{while($('coach').classList.contains('show'))await wait(80)}
 async function foeAttack(){
  wantShot=null;dropPress();foeTurn=true;burnt=0;hud();paintAtk(0)
- if(!(G.learn??={}).dodge){G.learn.dodge=1;save();coach('<b>L’ennemi attaque !</b><p>Quand le cadre <b>touche le bouton</b> :</p><p><b>◀ glisse à gauche</b> : esquive, 0 dégât et +1 cran<br><b>appuie</b> : défense, dégâts ÷ 2 (plus facile)</p>Un seul essai par coup.');await coachGone();await wait(350)}
+ if(!(G.learn??={}).dodge){G.learn.dodge=1;save();coach('<b>L’ennemi attaque !</b><p>Quand le cadre <b>touche le bouton</b> :</p><p><b>◀ glisse ▶</b> à gauche ou à droite : esquive, 0 dégât et +1 cran<br><b>appuie</b> : défense, dégâts ÷ 2 (plus facile)</p>Un seul essai par coup.');await coachGone();await wait(350)}
  try{await foeCombo()}finally{atk=null;dropPress();foeTurn=false;paintAtk(0);hud()}
 }
 async function foeCombo(){
@@ -1247,7 +1260,7 @@ function panel(title,body,buttons,pic,dismiss,cls='frame'){
  })
 }
 function info(title,body,pic){if(!busy&&!$('modal').open)panel(title,body,[['Fermer']],pic,true,'parch')}
-$('help').onclick=async()=>{if(busy||$('modal').open)return;const c=await panel('Station Ascension','<p><b>Combat</b> · aligne 3 cellules ou plus : elles chargent la <b>Puissance</b>.</p><p><b>Tir</b> · appui court : 1 cran. Appui <b>maintenu</b> : toute la jauge, bien plus fort. Le tir prend la couleur la plus présente dans la jauge ; tirer ne coûte pas de coup.</p><p><b>Scan</b> · révèle la <b>faiblesse</b> (dégâts ×2,5), l’attaque et les PV.</p><p><b>Attaque ennemie</b> · quand le cadre touche le bouton, <b>glisse à gauche</b> pour esquiver (0 dégât, +1 cran) ou <b>appuie</b> pour te défendre (dégâts ÷ 2). Un essai par coup.</p><p><b>Piratage</b> · affaiblis-le sans le mettre hors service, puis lance une <b>puce</b>.</p><p><b>Ponts</b> · 3 salles puis un gardien. Plus haut : plus fort, plus de butin. Aucune réparation gratuite.</p><p><b>Borne de recharge</b> · une cellule d’énergie : réparation, marchand, incubateur à œufs.</p><p>Le <b>réparateur</b> répare l’escouade, la <b>soute</b> double le butin (mais si elle est détruite, tu perds tout). Pod garde <b>3 unités</b> au plus. Une unité à 0 PV est détruite pour de bon, Cerbère aussi. La <b>soute</b> en combat contient kits et nano-gels.</p><p>Si Pod est hors service, il redémarre en bas ; son escouade l’attend là où il est tombé.</p>',[['Fermer'],['Nouvelle partie'],['Temps d’esquive : '+(G.slow?'long':'normal')]],null,true,'parch')
+$('help').onclick=async()=>{if(busy||$('modal').open)return;const c=await panel('Station Ascension','<p><b>Combat</b> · aligne 3 cellules ou plus : elles chargent la <b>Puissance</b>.</p><p><b>Tir</b> · appui court : 1 cran. Appui <b>maintenu</b> : toute la jauge, bien plus fort. Le tir prend la couleur la plus présente dans la jauge ; tirer ne coûte pas de coup.</p><p><b>Scan</b> · révèle la <b>faiblesse</b> (dégâts ×2,5), l’attaque et les PV.</p><p><b>Attaque ennemie</b> · quand le cadre touche le bouton, <b>glisse à gauche ou à droite</b> pour esquiver (0 dégât, +1 cran) ou <b>appuie</b> pour te défendre (dégâts ÷ 2). Un essai par coup.</p><p><b>Piratage</b> · affaiblis-le sans le mettre hors service, puis lance une <b>puce</b>.</p><p><b>Ponts</b> · 3 salles puis un gardien. Plus haut : plus fort, plus de butin. Aucune réparation gratuite.</p><p><b>Borne de recharge</b> · une cellule d’énergie : réparation, marchand, incubateur à œufs.</p><p>Le <b>réparateur</b> répare l’escouade, la <b>soute</b> double le butin (mais si elle est détruite, tu perds tout). Pod garde <b>3 unités</b> au plus. Une unité à 0 PV est détruite pour de bon, Cerbère aussi. La <b>soute</b> en combat contient kits et nano-gels.</p><p>Si Pod est hors service, il redémarre en bas ; son escouade l’attend là où il est tombé.</p>',[['Fermer'],['Nouvelle partie'],['Temps d’esquive : '+(G.slow?'long':'normal')]],null,true,'parch')
  if(c===2){G.slow=G.slow?0:1;save();return $('help').onclick()}
  if(c===1&&await panel('Nouvelle partie ?','Ta progression, tes crédits, ton escouade et ta base de données seront <b>effacés</b>. Le tutoriel recommencera.',[['Tout effacer'],['Annuler']],null,true,'parch')===0){save=()=>{};['podland-save','podland-inv','podland-dex'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}}
 $('team').onclick=()=>{info('Escouade de Pod',(G.garou?'<p>'+img(wolfPic.toDataURL(),28)+' <b>Cerbère</b> · '+(S.gh>0?S.gh+' / '+S.gm+' PV · tirs +50 %':'détruit')+'</p>':'')+'<p>'+img(slimPreview(S.aff).toDataURL(),28)+' <b>Pod</b> · '+S.hp+' / '+S.max+' PV · cellules '+ELEM[S.aff].name.toLowerCase()+' : charge +50 %</p>'+S.allies.map(a=>{const r=roleOf(a.name);return '<p>'+img(picUrl(a.name),24)+' <b>'+a.name+'</b> · '+a.hp+'/'+a.max+' PV · '+(r==='healer'?'réparateur':r==='bag'?'soute':'tirs '+ELEM[a.power].name.toLowerCase()+' +15 %')+'</p>'}).join('')+(G.stranded.length?'<p>⚑ En attente : '+G.stranded.map(s=>s.allies.map(a=>a.name).join(', ')+' (pont '+s.p+')').join(' · ')+'</p>':''))}
@@ -1362,6 +1375,9 @@ function openShop(){
    b.innerHTML=img(it.url,22)+'<span><b>'+it.name+'</b><small>'+it.desc+'</small></span><em class="pr">'+(o.qty?img(COIN_URL,12)+' '+o.price:'épuisé')+'</em>'
    b.onclick=()=>{if(G.gold<o.price||!o.qty)return;G.gold-=o.price;o.qty--;G[o.k]++;tone(880,.1);tone(1320,.15,'triangle',.08,.08);save();hud();draw('Acheté : '+it.name+' !')}
    sh.append(b)})
+  {const L=G.dyn||0,pr=DYN_PRICE[L],b=document.createElement('button');b.disabled=L>=3||G.gold<pr
+   b.innerHTML=img(ICON_URL[2],22)+'<span><b>Dynamo '+(L>=3?'niv. 3':'niv. '+(L+1))+'</b><small>'+(L>=3?'Puissance : 1 cran en 20 s':'Permanent · Puissance : 1 cran en '+DYN_S[L+1]+' s')+',<br>au plus 1 entre deux échanges</small></span><em class="pr">'+(L>=3?'max':img(COIN_URL,12)+' '+pr)+'</em>'
+   b.onclick=()=>{if(L>=3||G.gold<pr)return;G.gold-=pr;G.dyn=L+1;tone(880,.1);tone(1320,.15,'triangle',.08,.08);save();hud();draw('Dynamo installée : niveau '+G.dyn+' !')};sh.append(b)}
   const go=document.createElement('button');go.className='primary';go.textContent='Retour à la borne';go.onclick=()=>{m.close();tone(540);setTimeout(()=>tip('camp2','Touche la '+img(FIRE_URL,18)+' <b>borne</b> pour l’<b>incubateur</b> : un œuf y éclot en temps réel, même jeu fermé.'),300)}
   m.append(d,sh,go);m.oncancel=null;if(!m.open)m.showModal()}
  draw();tone(500,.08)
@@ -1437,7 +1453,7 @@ $('scan').onclick=scan
 addEventListener('keydown',e=>{if(e.key==='Escape')sel=null
  if($('modal').open||e.repeat)return
  if(e.key===' '&&(document.activeElement===document.body||document.activeElement===fire)){e.preventDefault();pressDown(0)}
- if(e.key==='ArrowLeft'&&foeTurn){pressDown(0);pressMove(-99,0)}})
+ if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&foeTurn){e.preventDefault();pressDown(0);pressMove(e.key==='ArrowLeft'?-99:99,0)}})
 addEventListener('keyup',e=>{if(e.key===' ')pressUp()})
 addEventListener('resize',sizeAll)
 new ResizeObserver(sizeAll).observe($('boardWrap'))
