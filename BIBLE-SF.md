@@ -138,7 +138,7 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
 - **Les 2 couleurs non choisies se débloquent plus tard** [U] : la première au niveau 5, la seconde au niveau 10 [GD]. Orange choisi : Vert 5, Bleu 10. Bleu choisi : Orange 5, Vert 10. Vert choisi : Orange 5, Bleu 10.
 - Les autres niveaux ne changent pas : Rouge 3, Jaune 7, Violet 13, Rose 16, Noir 20, Or 25. La liste Skin et ses numéros suivent l'ordre de déblocage du joueur, donc son robot de départ est toujours le 001 [GD].
 - **Écran de choix = l'écran Skin existant** [U], pas un nouvel écran. Il s'ouvre juste après COMMENCER ou « Passer le tutoriel », avec seulement 3 lignes : Orange, Bleu, Vert, numérotées 001 à 003, aucune bloquée. Même robot animé en haut, même liste qui défile, mêmes boutons [GD].
-- Seules différences [GD] : texte du bas « Même capacité pour les trois. Appuie encore pour choisir. » ; onglets du bas masqués, sauf réglages. Un appui ou un glissé change de robot, un appui sur la ligne active valide. `ASSETS/Choix depart/` est abandonné.
+- Seules différences [GD] : texte du bas sur 3 lignes, qui **écrit la capacité** du robot choisi [U] : « Tous les orbes chargent / la Puissance 12,5 % plus vite. / Appuie encore pour choisir. » ; onglets du bas masqués, sauf réglages. Un appui ou un glissé change de robot, un appui sur la ligne active valide. `ASSETS/Choix depart/` est abandonné.
 - Le choix se fait une seule fois par progression [GD] : il est redemandé seulement si les niveaux et les skins repartent de zéro. Fermer le jeu avant de valider ramène à cet écran.
 - Sauvegardes existantes : pas d'écran de choix, robot de départ = Orange. Aucun skin déjà gagné n'est retiré, seul l'effet de Bleu et de Vert change.
 
@@ -152,6 +152,11 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
 - **Le réveil vide la jauge de Puissance** [GD], par une onde de choc visible : sans cela, une jauge gardée pleine tue la phase 2 avant sa première attaque.
 - Phase et compteur sont sauvegardés : fermer le jeu ne remet pas la limite à 12.
 - Réglages retenus après mesure : 551 PV, 12 échanges, minimum 40 %. L'attaque de la phase 2 se règle après le changement de jauge.
+
+### 0.6 undecies Tutoriel ORBES animé (23/12)
+- Le tutoriel ORBES montre en boucle **3 orbes qui s'alignent** et **la barre Puissance qui monte** [U].
+- Déroulé, environ 3 s [GD] : une petite rangée d'orbes sombres ; un doigt fait glisser un orbe ; les 3 orbes alignés deviennent vifs, éclatent, et leurs particules volent vers la barre ; la barre se remplit de la couleur des orbes ; courte pause, puis reprise.
+- Animation dessinée par le jeu avec les vraies images (orbes, jauge), dans l'écran cathodique bleu. Elle suit le réglage « Daltonien ». La barre monte de la vraie valeur d'un alignement de 3. Animations réduites : une image fixe avec les 3 orbes alignés et la barre remplie.
 
 ### 0.7 Ordre de travail
 1. Combat : grille 6×4, Puissance, TIR court et maintenu, élément dominant, Scan.

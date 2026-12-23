@@ -33,11 +33,11 @@ const SKIN_IMG={}
 function skinLine(k,suf,i){const im=SP['skin/skin-'+k+suf],from=SP['skin/skin-'+SKIN_NUM[i]+suf];if(SKIN_NUM[i]===k||!im?.width||!from?.width)return im
  return SKIN_IMG[k+suf+i]??=(()=>{const c=document.createElement('canvas'),w=c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.clearRect(w-34,0,25,7);g.drawImage(from,w-34,0,25,7,w-34,0,25,7);return c})()}
 // first choice: the lines stay in place, the selection moves
-const pickY=(i,m)=>207+28*i+(i>m?4:0)""")
+const pickY=(i,m)=>207+28*i+(i>m?4:0),PICK_AGAIN='Appuie encore pour choisir.'""")
 rep("function openSkin(){return new Promise(res=>{if(SC?.n==='skin')return res();const was=busy;busy=true\n const roll=new Roll({",
 """// pick: names of the robots to choose from at the very start; the screen then closes only on a choice
 function openSkin(pick){return new Promise(res=>{if(SC?.n==='skin')return res();const was=busy;busy=true
- if(pick){const roll=new Roll({n:()=>pick.length,step:28,sign:-1,at:Math.max(0,pick.indexOf(G.skin)),hit(y){const m=this.i,k=pick.findIndex((_,i)=>y>=pickY(i,m)&&y<pickY(i,m)+(i===m?32:28));return k<0?null:k},name:i=>'Robot '+skinName({k:pick[i]})+'. Même capacité pour les trois. Appuie encore pour choisir.',
+ if(pick){const roll=new Roll({n:()=>pick.length,step:28,sign:-1,at:Math.max(0,pick.indexOf(G.skin)),hit(y){const m=this.i,k=pick.findIndex((_,i)=>y>=pickY(i,m)&&y<pickY(i,m)+(i===m?32:28));return k<0?null:k},name:i=>'Robot '+skinName({k:pick[i]})+'. '+skinBy(pick[i]).d.join(' ')+' '+PICK_AGAIN,
    turn(i){G.skin=pick[i];placeSC()},act(i){G.skin=G.start=pick[i];skinOrder();save();tone(880,.16,'triangle',.1);popSC()}}),y=()=>pickY(roll.i,roll.i)
   G.skin=pick[roll.i]
   return pushSC({n:'skin',pick,roll,area:[43,60,130,245],draw:drawSkin,back(){},res:()=>{busy=was;hud();res()},
@@ -45,7 +45,7 @@ function openSkin(pick){return new Promise(res=>{if(SC?.n==='skin')return res();
  const roll=new Roll({""")
 rep("R=SC.roll,s=SKINS[R.i],ok=skinOpen(s),n=SKINS.length\n headPod()","R=SC.roll,pick=SC.pick,s=pick?skinBy(pick[R.i]):SKINS[R.i],ok=pick||skinOpen(s),n=SKINS.length,ay=pick?pickY(R.i,R.i)+9:244\n headPod()")
 rep("blit(K('fleche-haut'),lx(22,13),244);blit(K('fleche-bas'),lx(22,13),256)\n","""blit(K('fleche-haut'),lx(22,13),ay);blit(K('fleche-bas'),lx(22,13),ay+12)
- if(pick){pick.forEach((k,i)=>blit(skinLine(k,i===R.i?'-choisi':'',i),i===R.i?43:54,pickY(i,R.i)));txt('Même capacité pour les trois.',108,307,ink,9,.5);txt('Appuie encore pour choisir.',108,319,ink,9,.5);return drawGear()}
+ if(pick){pick.forEach((k,i)=>blit(skinLine(k,i===R.i?'-choisi':'',i),i===R.i?43:54,pickY(i,R.i)));[...s.d,PICK_AGAIN].forEach((l,i)=>txt(l,108,307+12*i,ink,9,.5));return drawGear()}
 """)
 rep("blit(K('skin-'+q.k+(skinOpen(q)?'-choisi':'-bloque')),43,235+y);else blit(K('skin-'+q.k),54,237+y)","blit(skinLine(q.k,skinOpen(q)?'-choisi':'-bloque',k),43,235+y);else blit(skinLine(q.k,'',k),54,237+y)")
 open('template.html','w').write(t);print('ok33')

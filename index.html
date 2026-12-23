@@ -164,6 +164,7 @@ body{background:#a39b92}body:before{display:none}#arena,#status{display:none!imp
 @media(max-height:800px){#coach .scene{width:128px;height:116px}#coach canvas{width:128px;height:128px;margin-top:-8px}#coachbg,#coach{gap:14px}}
 @media(max-height:600px){#coach .scene{width:64px;height:58px}#coach canvas{width:64px;height:64px;margin-top:-4px}#coachbg,#coach{gap:8px}#coach .row{gap:4px}#coachbg{padding:10px 16px}#coachbg button.ok{padding:12px 28px}}
 @media(max-height:600px) and (orientation:landscape){#coach{width:min(100%,700px);flex-flow:row wrap;justify-content:center;gap:8px 24px}#coach h1,#coach>p{width:100%}#coach .row{width:calc(50% - 12px)}}
+#coach canvas.orbs{width:232px;height:128px;margin:0;flex:none}@media(min-width:388px) and (min-height:700px){#coach canvas.orbs{width:348px;height:192px}}
 @media(prefers-reduced-motion:reduce){#coachbg.show,#coachbg:after,#coach .g i{animation:none}}
 /* light metal dialogs */
 dialog,dialog.frame,dialog.parch,dialog.parch.tall{background:#c6bfb4;border:3px solid #2d2623;border-image:none;border-radius:0;padding:16px 14px;color:#2d2623;filter:none;box-shadow:inset 2px 2px #ece4d6,inset -2px -2px #89817a,0 6px 0 #2d262366;max-height:min(92dvh,760px);overflow:auto;-webkit-font-smoothing:none}
@@ -812,10 +813,10 @@ const SKIN_IMG={}
 function skinLine(k,suf,i){const im=SP['skin/skin-'+k+suf],from=SP['skin/skin-'+SKIN_NUM[i]+suf];if(SKIN_NUM[i]===k||!im?.width||!from?.width)return im
  return SKIN_IMG[k+suf+i]??=(()=>{const c=document.createElement('canvas'),w=c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.clearRect(w-34,0,25,7);g.drawImage(from,w-34,0,25,7,w-34,0,25,7);return c})()}
 // first choice: the lines stay in place, the selection moves
-const pickY=(i,m)=>207+28*i+(i>m?4:0)
+const pickY=(i,m)=>207+28*i+(i>m?4:0),PICK_AGAIN='Appuie encore pour choisir.'
 // pick: names of the robots to choose from at the very start; the screen then closes only on a choice
 function openSkin(pick){return new Promise(res=>{if(SC?.n==='skin')return res();const was=busy;busy=true
- if(pick){const roll=new Roll({n:()=>pick.length,step:28,sign:-1,at:Math.max(0,pick.indexOf(G.skin)),hit(y){const m=this.i,k=pick.findIndex((_,i)=>y>=pickY(i,m)&&y<pickY(i,m)+(i===m?32:28));return k<0?null:k},name:i=>'Robot '+skinName({k:pick[i]})+'. Même capacité pour les trois. Appuie encore pour choisir.',
+ if(pick){const roll=new Roll({n:()=>pick.length,step:28,sign:-1,at:Math.max(0,pick.indexOf(G.skin)),hit(y){const m=this.i,k=pick.findIndex((_,i)=>y>=pickY(i,m)&&y<pickY(i,m)+(i===m?32:28));return k<0?null:k},name:i=>'Robot '+skinName({k:pick[i]})+'. '+skinBy(pick[i]).d.join(' ')+' '+PICK_AGAIN,
    turn(i){G.skin=pick[i];placeSC()},act(i){G.skin=G.start=pick[i];skinOrder();save();tone(880,.16,'triangle',.1);popSC()}}),y=()=>pickY(roll.i,roll.i)
   G.skin=pick[roll.i]
   return pushSC({n:'skin',pick,roll,area:[43,60,130,245],draw:drawSkin,back(){},res:()=>{busy=was;hud();res()},
@@ -831,7 +832,7 @@ function drawSkin(now){
  if(ok){const sh=robotSheet(s.k);if(sh){let q=now%ROBOT_T[0],i=0;while(i<ROBOT_D[0].length-1&&q>=ROBOT_D[0][i])q-=ROBOT_D[0][i++];c.drawImage(sh,i*SW,0,SW,SH,46,52,128,128)}}
  else{const r=K('robot-'+s.k+'-bloque');if(r?.width)c.drawImage(r,46,50,128,128);blit(K('cadre'),42,61);blit(K('cadenas'),99,101);txt('Débloqué au niveau '+s.lv,198,182,ink,9,1)}
  blit(K('titre-skin'),18,188);blit(K('fleche-haut'),lx(22,13),ay);blit(K('fleche-bas'),lx(22,13),ay+12)
- if(pick){pick.forEach((k,i)=>blit(skinLine(k,i===R.i?'-choisi':'',i),i===R.i?43:54,pickY(i,R.i)));txt('Même capacité pour les trois.',108,307,ink,9,.5);txt('Appuie encore pour choisir.',108,319,ink,9,.5);return drawGear()}
+ if(pick){pick.forEach((k,i)=>blit(skinLine(k,i===R.i?'-choisi':'',i),i===R.i?43:54,pickY(i,R.i)));[...s.d,PICK_AGAIN].forEach((l,i)=>txt(l,108,307+12*i,ink,9,.5));return drawGear()}
  windowed(43,203,130,100,R.pos>.5,R.pos<n-1.5,()=>{const m=Math.round(R.pos)
   for(let k=m-2;k<=m+2;k++){if(k<0||k>=n)continue;const q=SKINS[k],y=30*(k-R.pos);if(k===m)blit(skinLine(q.k,skinOpen(q)?'-choisi':'-bloque',k),43,235+y);else blit(skinLine(q.k,'',k),54,237+y)}})
  blit(SP['vei/rail-skin'],lx(189,5),203);thumb(SP['vei/curseur-skin'],lx(189,5),203+76*Math.max(0,Math.min(1,R.pos/(n-1))),24)
@@ -1554,7 +1555,7 @@ async function enterRoom(){
   if(i>=0&&S.allies.length<TEAM){const st=G.stranded.splice(i,1)[0],back=st.allies.splice(TEAM-S.allies.length);if(back.length)G.stranded.push({p:S.p,allies:back});S.allies.push(...st.allies);save();hud()
    await panel('Retrouvailles !','<b>'+st.allies.map(a=>a.name).join(', ')+'</b> t’attendai'+(st.allies.length>1?'ent':'t')+' ici.',[['Au combat !']],picOf(st.allies[0].name))}}
  busy=false;hud();armHint()
- if(!S.p){S.tm=0;coach({h:'ORBES',p:'Fais glisser un orbe pour en aligner <b>3</b>.',end:'Ils chargent la <b>Puissance</b> de Pod.',after(){hintMove=findMoveOf(1)||findMove();hintAt=performance.now()}},3)}
+ if(!S.p){S.tm=0;coach({h:'ORBES',orbs:1,p:'Fais glisser un orbe pour en aligner <b>3</b>.',end:'Ils chargent la <b>Puissance</b> de Pod.',after(){hintMove=findMoveOf(1)||findMove();hintAt=performance.now()}},3)}
  else if(S.p===1&&S.r===0){await wait(400);tip('palier','Chaque <b>pont</b> compte 3 salles. La 3ᵉ cache un <b>gardien</b>. Plus haut : ennemis plus forts, meilleur butin.')}
 }
 function portrait(pic){const c=document.createElement('canvas');c.width=pic.width;c.height=pic.height;c.className='pic';c.getContext('2d').drawImage(pic,0,0);return c}
@@ -1647,13 +1648,43 @@ async function gameOver(){
 function banner(text){view.ban={t:text,t0:performance.now()};const b=$('banner');b.textContent=text;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
 let coachAfter=null,crtRun=0
 // screen: {h title, p text, anim:[[sheet row, big label, text]], swipe, after}
-function crt(o){return'<h1>'+o.h+'</h1>'+(o.p?'<p>'+o.p+'</p>':'')+(o.anim||[]).map(([row,g,p,sw])=>'<div class="row"><div class="scene"><canvas data-row="'+row+'" width="64" height="64"></canvas></div><div class="g">'+(sw?'<i></i>':'')+g+(sw?'<i class="r"></i>':'')+'</div><p>'+p+'</p></div>').join('')+(o.end?'<p>'+o.end+'</p>':'')}
+// ORBES scene, 116 x 64 px, one loop = ORB_T ms: the finger slides the 4th orb, three align, burst, and feed the gauge
+const ORB_T=3300,ORB_E=1
+const HAND=['..##.....','.#oo#....','.#oo#....','.#oo#....','.#oo###..','.#oooo##.','##oooooo#','#ooooooo#','#ooooooo#','.#oooooo#','..#ooooo#','..######.']
+// what an alignment of three really gives to this robot, in gauge points
+const orbGain=()=>{const k=skinBy(curSkin());return 3*PW_SWAP*(k.all?1.125:k.el===ORB_E?1.5:1)}
+function drawOrbs(g,u){
+ const D=G.dal?'dal/':'ui/',old=ux,P=(a,b)=>Math.max(0,Math.min(1,(u-a)/(b-a))),X=i=>3+28*i,Y=30,col=ELEM[ORB_E].fx
+ const slide=E.io(P(650,1050)),lit=u>=1100,pop=P(1500,1720),pts=orbGain()*P(1950,2250),n=Math.floor(pts/PW_NOTCH+1e-6),part=pts/PW_NOTCH-n
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.imageSmoothingEnabled=false;g.clearRect(0,0,116,64);ux=g
+ try{
+  txt('PUISSANCE',58,1,'#9adcff',5,.5);g.fillStyle='#4db8ff';g.fillRect(33,9,49,13);g.fillStyle='#050b14';g.fillRect(34,10,47,11)
+  strip(UI('puissance-'+(pts>0?EL[ORB_E]:'neutre')+'-planche-8'),n,8,34,10)
+  if(n<7&&part>.01){g.fillStyle=ELEM[ORB_E].dark;g.fillRect(36+6*n,12,Math.max(1,Math.round(5*part)),7)}
+  for(let i=0;i<4;i++)if(slide===0||slide===1)blit(UI('orbe-vide'),X(i),Y)
+  // the orb in the way goes right while the 4th one takes its place
+  blit(SP[D+'orbe-plasma'],Math.round(X(2)+28*slide),Y)
+  const orb=im=>[0,1,3-slide].forEach((c,i)=>{const s=pop?Math.round(25*(pop<.35?1+pop*.7:1.25*(1-(pop-.35)/.65))):25;if(s>1)g.drawImage(SP[D+'orbe-'+EL[ORB_E]+(lit?'-aligne':i===2&&u>=480&&u<1100?'-selection':'')],Math.round(X(c)+12.5-s/2),Math.round(Y+12.5-s/2),s,s)})
+  orb()
+  // sparks round each orb, then the energy flies to the gauge
+  if(u>=1500)for(let i=0;i<3;i++)for(let j=0;j<6;j++){const cx=X(i)+12.5,cy=Y+12.5,a=j*1.047+i*.6
+   if(j%2){const v=P(1500,1950);if(v>0&&v<1){g.fillStyle='#fff';g.globalAlpha=v>.6?.5:1;g.fillRect(Math.round(cx+Math.cos(a)*22*v),Math.round(cy+Math.sin(a)*15*v),1,1)}}
+   else{const v=P(1560+i*50+j*25,2000+i*50+j*25),e=v*v;if(v>0&&v<1){const mx=cx+Math.cos(a)*30,my=Y-2,k=1-e;g.fillStyle=col;g.globalAlpha=1;g.fillRect(Math.round(k*k*cx+2*k*e*mx+e*e*39)-1,Math.round(k*k*cy+2*k*e*my+e*e*15)-1,3,3)}}}
+  g.globalAlpha=1
+  // finger: comes, presses, slides, leaves
+  if(u>=120&&u<1400){const hx=X(3-slide)+9,hy=Y+13+Math.round(8*(1-E.out(P(120,480)))+8*P(1150,1400));g.globalAlpha=u<220||u>1300?.5:1
+   HAND.forEach((l,y)=>[...l].forEach((q,x)=>{if(q!=='.'){g.fillStyle=q==='#'?'#0a2a48':'#d8f1ff';g.fillRect(Math.round(hx)+x,hy+y,1,1)}}));g.globalAlpha=1}
+ }finally{ux=old}}
+// reduced motion: the three orbs in line and the gauge already filled
+function drawOrbsStill(g){drawOrbs(g,1450);const old=ux,pts=orbGain(),n=Math.floor(pts/PW_NOTCH+1e-6),part=pts/PW_NOTCH-n;g.clearRect(0,56,116,8);ux=g;try{strip(UI('puissance-'+EL[ORB_E]+'-planche-8'),n,8,34,10);if(n<7&&part>.01){g.fillStyle=ELEM[ORB_E].dark;g.fillRect(36+6*n,12,Math.max(1,Math.round(5*part)),7)}}finally{ux=old}}
+function playOrbs(cv,run){if(!cv)return;const g=cv.getContext('2d'),t0=performance.now(),f=()=>{if(run!==crtRun)return;if(RM.matches)drawOrbsStill(g);else drawOrbs(g,(performance.now()-t0)%ORB_T);requestAnimationFrame(f)};f()}
+function crt(o){return'<h1>'+o.h+'</h1>'+(o.p?'<p>'+o.p+'</p>':'')+(o.anim||[]).map(([row,g,p,sw])=>'<div class="row"><div class="scene"><canvas data-row="'+row+'" width="64" height="64"></canvas></div><div class="g">'+(sw?'<i></i>':'')+g+(sw?'<i class="r"></i>':'')+'</div><p>'+p+'</p></div>').join('')+(o.orbs?'<canvas class="orbs" width="116" height="64" role="img" aria-label="Trois orbes s’alignent, la barre Puissance monte."></canvas>':'')+(o.end?'<p>'+o.end+'</p>':'')}
 function coach(o,step){const c=$('coach'),bg=$('coachbg');if(!o){const f=c.classList.contains('show')&&coachAfter;c.classList.remove('show');bg.classList.remove('show');coachAfter=null;crtRun++;if(f)f();return}
  if(step&&S.coach[step])return;if(step)S.coach[step]=1
  c.innerHTML=typeof o==='string'?'<p>'+cubeTxt(o)+'</p>':cubeTxt(crt(o));coachAfter=o.after||null
  if(!bg.querySelector('.ok'))bg.insertAdjacentHTML('beforeend','<button class="ok">Compris</button>')
  c.classList.add('show');bg.classList.remove('show');void bg.offsetWidth;bg.classList.add('show')
- const run=++crtRun,sh=robotSheet();if(sh)c.querySelectorAll('canvas[data-row]').forEach(cv=>{const g=cv.getContext('2d'),row=+cv.dataset.row,d=ROBOT_D[row];let i=0
+ const run=++crtRun,sh=robotSheet();playOrbs(c.querySelector('canvas.orbs'),run);if(sh)c.querySelectorAll('canvas[data-row]').forEach(cv=>{const g=cv.getContext('2d'),row=+cv.dataset.row,d=ROBOT_D[row];let i=0
   const f=()=>{if(run!==crtRun)return;g.clearRect(0,0,64,64);g.drawImage(sh,i*SW,row*SH,SW,SH,0,0,64,64);const last=i===d.length-1;setTimeout(f,(row===5?1:1)*d[i]+(last?700:0));i=(i+1)%d.length};f()})}
 document.body.appendChild($('coachbg'));$('coachbg').onclick=e=>{const k=e.target.classList;if(k.contains('skip')){G.skip=1;save()}else if(!k.contains('ok'))return;coach()}
 const starTarget=()=>natPt(lx(105,0),356)
