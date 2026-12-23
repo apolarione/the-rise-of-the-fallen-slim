@@ -1,7 +1,7 @@
 # Converts the robot GIFs (../../Robot <couleur>/pod-<couleur>-<anim>-64.gif)
 # into one sprite sheet per colour: spr2/robot_<couleur>.png
 # Rows: 0 pose, 1 attaque, 2 degats, 3 rafales, 4 tir-charge, 5 scan (every
-# other frame), 6 esquive, 7 defense (64x64 frames).
+# other frame), 6 esquive, 7 defense, 8 esquive-droite (64x64 frames).
 # Needs Pillow. Only run it again when the robot GIFs change:
 #   python3 src/robot_sheets.py
 import json, os
@@ -9,7 +9,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', '..')
-ANIMS = ['pose', 'attaque', 'degats', 'rafales', 'tir-charge', 'scan', 'esquive', 'defense']
+ANIMS = ['pose', 'attaque', 'degats', 'rafales', 'tir-charge', 'scan', 'esquive', 'defense', 'esquive-droite']
 COLORS = ['rouge', 'bleu', 'jaune', 'vert']  # crystal order: fire, ice, thunder, plant
 
 def frames(path):
@@ -22,7 +22,7 @@ def frames(path):
 
 timings = None
 for c in COLORS:
-    rows = [frames(os.path.join(SRC, f'Robot {c}', f'pod-{c}-{a}-64.gif')) for a in ANIMS]
+    rows = [frames(os.path.join(SRC, 'ASSETS/Esquive droite' if a == 'esquive-droite' else f'Robot {c}', f'pod-{c}-{a}-64.gif')) for a in ANIMS]
     i = ANIMS.index('scan')
     rows[i] = [(f, 2 * d) for f, d in rows[i][::2]]
     cols = max(len(r) for r in rows)

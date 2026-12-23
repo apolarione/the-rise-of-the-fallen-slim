@@ -27,7 +27,7 @@ rep("if(findRuns().length||!findMove())fillFresh()","if(grid.length!==NR||grid[0
 # ---------- robot: rows 5 scan, 6 esquive, 7 defense
 D=open('robot_d.json').read().strip()
 cut("const ROBOT_D=","\n","const ROBOT_D="+D)
-rep("ROBOT_SPD=[1,1.1,1,1.5,1.8]","ROBOT_SPD=[1,1.5,1,1.5,1.8,2.4,1.5,2.2]")
+rep("ROBOT_SPD=[1,1.1,1,1.5,1.8]","ROBOT_SPD=[1,1.5,1,1.5,1.8,2.4,1.5,2.2,1.5]")
 rep("col=ELEM[S.aff].fx\n   c.save()","col=view.shotCol||ELEM[S.aff].fx\n   c.save()")
 
 # ---------- markup and CSS

@@ -90,6 +90,22 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
   - Ces points ne changent pas l'élément : ils suivent les proportions déjà dans la jauge. Jauge vide : couleur du dernier tir.
   - Visuel : le cran en cours se remplit doucement, avec une légère pulsation. Aucun son.
 
+### 0.6 quater Ennemi de test (23/12)
+- [U] Un simple cube remplace tous les ennemis classiques avant le boss, le temps des tests. Nom affiché : « CUBE - TEST ». Les anciens ennemis ne plaisent pas à l'utilisateur, mais leurs fichiers sont gardés.
+- [GD] Gardiens de pont : cube aussi, avec leurs coups multiples. Cerbère reste : il est le compagnon de Pod, pas un ennemi classique. Le Boss 01 ne change pas.
+- [GD] Capacités spéciales des ennemis désactivées : avec un cube identique partout, elles seraient incompréhensibles, et on teste le combat de base. PV, attaque, compteur, faiblesse et rythme restent variés.
+- [GD] Le Scan est à refaire à chaque combat : la base de données ne peut pas reconnaître un cube d'un autre.
+- Un seul interrupteur dans le code, pour revenir en arrière.
+
+### 0.6 quinquies Commandes et écran final de l'étape 3 (23/12, prime sur ce qui précède)
+- **Bouton BLOQUER séparé** [U, confirmé : il sert à bloquer les attaques] : un appui = défense, dégâts ÷ 2, même fenêtre qu'avant. Grisé et sans effet pendant le tour du joueur, orange pendant l'attaque.
+- **ESQUIVE** : glisser à gauche ou à droite seulement. Un simple appui ne fait rien et ne consomme pas l'essai. Toujours un seul essai par coup, esquive ou blocage.
+- **Mode Gaucher** : réglage sauvegardé dans le menu de la roue. Moitié basse en miroir ; l'en-tête, la scène et la grille ne changent pas.
+- **En-tête** : Pod à gauche, ennemi à droite en miroir (portrait, vie en %, **icône** de faiblesse sans aucun mot [U] : `ASSETS/Interface pixel art - faiblesse icone/`, qui prime sur les autres en-têtes ennemis). La roue des réglages est dans la barre du bas.
+- **Nom de l'ennemi collé sous son en-tête** [U] : `ASSETS/Interface pixel art - nom ennemi/`. Largeur maximale du texte : 58 px.
+- **Coups avant l'attaque : au-dessus de l'ennemi** [U], dans une étiquette fixe, rouge quand il reste 1 ou 0 coup [GD]. Fichiers et positions : `ASSETS/Interface pixel art - coups ennemi/`, qui prime sur `Interface pixel art/`.
+- Pod garde la couleur de son noyau jusqu'à l'étape 4 ; ensuite, Orange au départ.
+
 ### 0.7 Ordre de travail
 1. Combat : grille 6×4, Puissance, TIR court et maintenu, élément dominant, Scan.
 2. Tour ennemi : ESQUIVE et défense.
