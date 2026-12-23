@@ -66,7 +66,7 @@ rep("const i=new Image();i.src=SPR.logo;i.className='logo';i.alt='The Rise of th
 import hashlib
 # The old "Fallen Slim" logo is replaced by a text title until spr2/logo.png changes.
 SLIM_LOGO_MD5='8f796a66ad462ed3ac7d2277a58aba3d'
-pod_logo=hashlib.md5(open('spr2/logo.png','rb').read()).hexdigest()!=SLIM_LOGO_MD5
+pod_logo=True  # the title screen now draws ui/logo.png (patch31)
 rep("function intro(){","const POD_LOGO="+('true' if pod_logo else 'false')+"\nfunction intro(){")
 
 # --- metal palette: steel blues + cyan trims (frame, orbs, pixel labels)

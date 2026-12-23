@@ -114,7 +114,7 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
 
 ### 0.6 septies MODE VEILLE (23/12) — remplace la borne de recharge, le marchand sur place et l'incubateur
 **Idée [U]** : en mode veille, la conscience de Pod se connecte au **cloud**.
-- **Scène du haut** [U] : Pod « dort » au milieu de la scène. Lumière du sas baissée, visière éteinte ou en pulsation lente, **aucun serveur ni câble dans la scène** [U]. La liaison est sans fil : de petites données bleues montent de Pod vers le haut de l'écran, avec une icône de nuage discrète [GD]. Le marchand n'est plus dans la pièce.
+- **Scène du haut** [U] : Pod est **simplement posé au sol, droit, éteint et inactif**, au milieu de la scène. Il ne doit pas avoir l'air détruit. Lumière du sas baissée. Ni serveur, ni câble, ni nuage, ni chiffres, ni « Z ». Le lien avec le cloud se dit seulement dans les textes [GD]. Le marchand n'est plus dans la pièce.
 - **Écran du bas** [U] : effet cathodique des tutoriels (fond sombre, bandes qui descendent, texte bleu LED). C'est l'intérieur du cloud. Les boutons reprennent ceux du menu Skin, avec une icône à droite de chaque choix :
   1. **ÉQUIPE** : liste des créatures de Pod [U]. Chaque ligne : portrait, nom, PV, élément. Reprend toutes les actions de l'ancienne Escouade.
   2. **MARCHAND** : appel radio façon Codec de Metal Gear Solid [U]. Deux portraits face à face, Pod à gauche, le marchand à droite, onde de fréquence au milieu, texte qui s'écrit lettre par lettre. Un appui affiche tout le texte [GD]. Ensuite, la liste d'achats. Dessin original : on reprend le principe, ni l'interface ni les sons de Konami.
@@ -125,6 +125,11 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
 - Rien à perdre : les œufs et les incubations des anciennes sauvegardes deviennent des plans et des impressions, sans changer l'heure de fin.
 - Mode Gaucher : icônes à gauche, comme dans l'écran Skin gaucher.
 - Mouvement réduit : bandes et texte lettre par lettre coupés.
+
+### 0.6 octies Listes à faire défiler, XP et skins (23/12)
+- **Les listes de boutons défilent au doigt** [U] : skins, menu de veille, équipe, achats du marchand. La liste suit le doigt, avec un léger élan, puis le bouton le plus proche du centre se cale et devient le choix actif [GD]. Les flèches et l'appui direct marchent toujours. Un glissé ne doit jamais valider un bouton par erreur : le choix se lance par un appui sur le bouton déjà actif.
+- **XP** [GD] : ennemi vaincu ou piraté = 10 × pont, gardien = 25 × pont, tutoriel = 10. Passer du niveau N au suivant = 20 + 10 × N.
+- **Déblocages** [GD, sauf Bleu] : Orange 1, Rouge 3, Vert 5, Jaune 7, Bleu 10 (maquette), Violet 13, Rose 16, Noir 20, Or 25. La liste suit cet ordre, numéros compris, pour que le prochain skin à gagner soit toujours juste après.
 
 ### 0.7 Ordre de travail
 1. Combat : grille 6×4, Puissance, TIR court et maintenu, élément dominant, Scan.

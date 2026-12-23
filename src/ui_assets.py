@@ -19,6 +19,20 @@ copy([f for f in ui if os.path.basename(f) not in skip], 'ui')
 copy([f for f in g('03 Boutons gaucher/1x/*.png') if os.path.basename(f) not in skip], 'ui_gau')
 copy(g('02 Orbes/daltonien/1x/*.png'), 'ui_dal')
 copy([f for f in g('06 Ecran skin/1x/*.png') if 'robot-orange' not in f and 'orange-bloque' not in f], 'ui_skin')
+# list order = unlock order: put the matching number (drawn top right) on each line
+from PIL import Image
+ORDER, DRAWN = 'orange rouge vert jaune bleu violet rose noir or'.split(), 'orange bleu vert noir rose rouge jaune violet or'.split()
+for suf, box in (('', (79, 0, 98, 7)), ('-choisi', (101, 0, 120, 7)), ('-bloque', (101, 0, 120, 7))):
+    src = {c: Image.open(os.path.join(I, '06 Ecran skin', '1x', f'skin-{c}{suf}.png')).convert('RGBA') for c in ORDER}
+    for n, c in enumerate(ORDER):
+        im = src[c].copy(); im.paste(src[DRAWN[n]].crop(box), box[:2])
+        p = os.path.join(HERE, 'ui_skin', f'skin-{c}{suf}.png')
+        if os.path.exists(p): im.save(p, optimize=True)
+# sleep mode, shop and scrolling parts (01 Pod and 02 Scene wait for the user's approval)
+v = lambda p: sorted(glob.glob(os.path.join(A, p)))
+off = lambda f: 'desactive' in f and 'imprimer' not in f or 'icone-' in f or ('retour' in f or 'quitter' in f) and 'choisi' in f
+copy([f for f in v('Mode veille/0[3-7]*/1x/*.png') + v('Mode veille - achats/*/1x/*.png') if not off(os.path.basename(f))], 'ui_vei')
+for f in g('09 Ecran titre/1x/*.png'): shutil.copyfile(f, os.path.join(HERE, 'ui', os.path.basename(f)))
 copy(g('07 Polices/*.ttf'), 'font')
 copy(sorted(glob.glob(os.path.join(A, 'Ennemis retouches', '*.png'))), 'spr2')
 copy(sorted(glob.glob(os.path.join(A, 'Ennemi cube-test', 'cube_test*.png'))), 'spr2')
