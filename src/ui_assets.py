@@ -28,11 +28,14 @@ for suf, box in (('', (79, 0, 98, 7)), ('-choisi', (101, 0, 120, 7)), ('-bloque'
         im = src[c].copy(); im.paste(src[DRAWN[n]].crop(box), box[:2])
         p = os.path.join(HERE, 'ui_skin', f'skin-{c}{suf}.png')
         if os.path.exists(p): im.save(p, optimize=True)
-# sleep mode, shop and scrolling parts (01 Pod and 02 Scene wait for the user's approval)
+# sleep mode, shop and scrolling parts (01 Pod and 02 Scene: scene_assets.py)
 v = lambda p: sorted(glob.glob(os.path.join(A, p)))
 off = lambda f: 'desactive' in f and 'imprimer' not in f or 'icone-' in f or ('retour' in f or 'quitter' in f) and 'choisi' in f
 copy([f for f in v('Mode veille/0[3-7]*/1x/*.png') + v('Mode veille - achats/*/1x/*.png') if not off(os.path.basename(f))], 'ui_vei')
 for f in g('09 Ecran titre/1x/*.png'): shutil.copyfile(f, os.path.join(HERE, 'ui', os.path.basename(f)))
+# animated title logo, instead of the first one
+os.remove(os.path.join(HERE, 'ui', 'logo.png'))
+for f in v('Logo titre glitch/1x/*.png'): shutil.copyfile(f, os.path.join(HERE, 'ui', os.path.basename(f)))
 copy(g('07 Polices/*.ttf'), 'font')
 copy(sorted(glob.glob(os.path.join(A, 'Ennemis retouches', '*.png'))), 'spr2')
 copy(sorted(glob.glob(os.path.join(A, 'Ennemi cube-test', 'cube_test*.png'))), 'spr2')

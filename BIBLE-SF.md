@@ -92,7 +92,9 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
 
 ### 0.6 quater Ennemi de test (23/12)
 - [U] Un simple cube remplace tous les ennemis classiques avant le boss, le temps des tests. Nom affiché : « CUBE - TEST ». Les anciens ennemis ne plaisent pas à l'utilisateur, mais leurs fichiers sont gardés.
-- [GD] Gardiens de pont : cube aussi, avec leurs coups multiples. Cerbère reste : il est le compagnon de Pod, pas un ennemi classique. Le Boss 01 ne change pas.
+- [GD] Gardiens de pont : cube aussi, avec leurs coups multiples. Le Boss 01 ne change pas.
+- [U] **Les alliés sont aussi des cubes pour l'instant**, Cerbère compris : scène de combat, tutoriel, fiches, équipe, imprimante, archives. Nom affiché : « CUBE - TEST ».
+- [GD] Seule l'apparence change : rôles, PV, bonus et sauvegardes restent les mêmes. L'icône de rôle permet de distinguer les cubes. Même interrupteur `FOE_TEST` : à 0, Cerbère et les unités retrouvent leur image et leur nom. En combat, le cube allié est plus petit que Pod et reste derrière lui.
 - [GD] Capacités spéciales des ennemis désactivées : avec un cube identique partout, elles seraient incompréhensibles, et on teste le combat de base. PV, attaque, compteur, faiblesse et rythme restent variés.
 - [GD] Le Scan est à refaire à chaque combat : la base de données ne peut pas reconnaître un cube d'un autre.
 - Un seul interrupteur dans le code, pour revenir en arrière.
@@ -131,6 +133,24 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
 - **XP** [GD] : ennemi vaincu ou piraté = 10 × pont, gardien = 25 × pont, tutoriel = 10. Passer du niveau N au suivant = 20 + 10 × N.
 - **Déblocages** [GD, sauf Bleu] : Orange 1, Rouge 3, Vert 5, Jaune 7, Bleu 10 (maquette), Violet 13, Rose 16, Noir 20, Or 25. La liste suit cet ordre, numéros compris, pour que le prochain skin à gagner soit toujours juste après.
 
+### 0.6 nonies Choix du robot de départ (23/12) — prime sur § 0.5 et § 0.6 octies
+- **Au début du jeu, le joueur choisit entre 3 robots : Orange, Bleu ou Vert** [U]. Les trois ont **la même capacité** [U] : tous les orbes chargent +12,5 % [GD, l'effet actuel d'Orange]. Bleu et Vert perdent donc leur bonus Cryo et Bio.
+- **Les 2 couleurs non choisies se débloquent plus tard** [U] : la première au niveau 5, la seconde au niveau 10 [GD]. Orange choisi : Vert 5, Bleu 10. Bleu choisi : Orange 5, Vert 10. Vert choisi : Orange 5, Bleu 10.
+- Les autres niveaux ne changent pas : Rouge 3, Jaune 7, Violet 13, Rose 16, Noir 20, Or 25. La liste Skin et ses numéros suivent l'ordre de déblocage du joueur, donc son robot de départ est toujours le 001 [GD].
+- **Écran de choix = l'écran Skin existant** [U], pas un nouvel écran. Il s'ouvre juste après COMMENCER ou « Passer le tutoriel », avec seulement 3 lignes : Orange, Bleu, Vert, numérotées 001 à 003, aucune bloquée. Même robot animé en haut, même liste qui défile, mêmes boutons [GD].
+- Seules différences [GD] : texte du bas « Même capacité pour les trois. Appuie encore pour choisir. » ; onglets du bas masqués, sauf réglages. Un appui ou un glissé change de robot, un appui sur la ligne active valide. `ASSETS/Choix depart/` est abandonné.
+- Le choix se fait une seule fois par progression [GD] : il est redemandé seulement si les niveaux et les skins repartent de zéro. Fermer le jeu avant de valider ramène à cet écran.
+- Sauvegardes existantes : pas d'écran de choix, robot de départ = Orange. Aucun skin déjà gagné n'est retiré, seul l'effet de Bleu et de Vert change.
+
+### 0.6 decies Boss 01 : course avant le réveil (23/12) — prime sur toute règle de boss plus haut
+- **Phase 1 = sac à PV** [U] : la créature dort dans sa cuve. Beaucoup de PV, et elle n'attaque pas [GD]. Le joueur doit la vaincre **avant** la phase 2, sinon elle devient plus dure à vaincre [U].
+- **Limite en coups, pas en temps** [GD, l'utilisateur laissait le choix] : 12 échanges d'orbes. Cela garde le tour par tour et ne pénalise pas un joueur lent. Seul un échange valide compte ; tir, Scan et cascades ne coûtent rien. La phase 2 ne dépend plus d'un seuil de PV.
+- **Lisible** [GD] : le compteur de coups de l'ennemi affiche les coups restants avant le réveil. La cuve s'agite à 6 coups, puis davantage à 3 (animation d'agitation, son, compteur rouge). Une seule phrase au début : « Détruis-le avant son réveil ! »
+- **PV à 0 en phase 1** : victoire immédiate, sans phase 2. Récompense en plus : 1 plan 3D rare [GD]. Le joueur peut encore tirer après son 12e échange : le réveil se déclenche quand il n'a plus de cran à tirer ou quand il tente un 13e échange.
+- **Compteur à 0** : transition, puis phase 2. La créature garde ses PV restants, avec un minimum de 40 % [GD]. Elle attaque plus fort, enchaîne les coups, ajoute une feinte et change de faiblesse, donc il faut refaire un Scan [GD].
+- Critères à mesurer : un joueur qui vise gagne en phase 1 dans 45 à 55 % des cas, un joueur au hasard dans 10 % au plus. Un joueur qui vise et réussit 70 % de ses esquives bat la phase 2 dans au moins 80 % des cas. Variables : PV de la cuve, puis attaque de la phase 2.
+- Phase et compteur sont sauvegardés : fermer le jeu ne remet pas la limite à 12.
+
 ### 0.7 Ordre de travail
 1. Combat : grille 6×4, Puissance, TIR court et maintenu, élément dominant, Scan.
 2. Tour ennemi : ESQUIVE et défense.
@@ -149,7 +169,7 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
 Texte d'intro (remplace celui de `intro()`) :
 > L'IA de la station a déraillé et Pod a été mis au rebut.<br>Pour la redémarrer, il doit remonter la **station Ascension**…<br>mais un méca-chien garde le sas.
 
-Titre affiché : **THE RISE OF THE FALLEN POD**. Balise `<title>` idem.
+Logo de l'écran titre [U] : **RISE OF THE FALLEN POD**, version glitch animée (`ASSETS/Logo titre glitch/`), qui remplace tout logo décrit plus bas. Nom complet du jeu et balise `<title>` : « The Rise of the Fallen Pod », inchangés [GD].
 Héros : **Pod** (remplace « Slim » dans tous les textes). Pronom : « il ».
 
 ---

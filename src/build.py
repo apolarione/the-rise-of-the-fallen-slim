@@ -7,6 +7,7 @@ spr={os.path.basename(f)[:-4]:'data:image/'+f[-3:]+';base64,'+base64.b64encode(o
 spr.update({os.path.basename(f)[:-5]:'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob('spr2/robot_*.webp'))})
 for d,k in (('ui','ui/'),('ui_gau','gau/'),('ui_skin','skin/'),('ui_vei','vei/'),('ui_dal','dal/')):
     spr.update({k+os.path.basename(f)[:-4]:'data:image/png;base64,'+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob(d+'/*.png'))})
+spr.update({'dec/'+os.path.basename(f)[:-5]:'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob('ui_dec/*.webp'))})
 for n in ('PodTitre','PodTexte'):
     out=out.replace('__'+n.upper()+'__',base64.b64encode(open(f'font/{n}.ttf','rb').read()).decode())
 out=out.replace('__SPR__',json.dumps(spr))
