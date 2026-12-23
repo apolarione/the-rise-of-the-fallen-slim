@@ -113,9 +113,9 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
 - La borne et l'écran titre passent à la nouvelle DA avec l'étape 5.
 
 ### 0.6 septies MODE VEILLE (23/12) — remplace la borne de recharge, le marchand sur place et l'incubateur
-**Idée [U]** : en mode veille, la conscience de Pod se connecte à un serveur.
-- **Scène du haut** [U] : Pod « dort » au milieu de la scène. Lumière du sas baissée, visière éteinte ou en pulsation lente, câble ou faisceau vers le serveur [GD]. Le marchand n'est plus dans la pièce.
-- **Écran du bas** [U] : effet cathodique des tutoriels (fond sombre, bandes qui descendent, texte bleu LED). C'est l'intérieur du serveur. Les boutons reprennent ceux du menu Skin, avec une icône à droite de chaque choix :
+**Idée [U]** : en mode veille, la conscience de Pod se connecte au **cloud**.
+- **Scène du haut** [U] : Pod « dort » au milieu de la scène. Lumière du sas baissée, visière éteinte ou en pulsation lente, **aucun serveur ni câble dans la scène** [U]. La liaison est sans fil : de petites données bleues montent de Pod vers le haut de l'écran, avec une icône de nuage discrète [GD]. Le marchand n'est plus dans la pièce.
+- **Écran du bas** [U] : effet cathodique des tutoriels (fond sombre, bandes qui descendent, texte bleu LED). C'est l'intérieur du cloud. Les boutons reprennent ceux du menu Skin, avec une icône à droite de chaque choix :
   1. **ÉQUIPE** : liste des créatures de Pod [U]. Chaque ligne : portrait, nom, PV, élément. Reprend toutes les actions de l'ancienne Escouade.
   2. **MARCHAND** : appel radio façon Codec de Metal Gear Solid [U]. Deux portraits face à face, Pod à gauche, le marchand à droite, onde de fréquence au milieu, texte qui s'écrit lettre par lettre. Un appui affiche tout le texte [GD]. Ensuite, la liste d'achats. Dessin original : on reprend le principe, ni l'interface ni les sons de Konami.
   3. **IMPRIMANTE 3D** : remplace l'incubateur [U]. Les œufs deviennent des **plans 3D** : « Plan 3D » (œuf xéno) et « Plan 3D rare » (œuf rare). Mêmes prix, mêmes chances d'en trouver, mêmes durées (1 h et 3 h, même jeu fermé), 2 emplacements [GD]. La créature apparaît couche par couche selon l'avancement.

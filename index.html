@@ -1576,7 +1576,9 @@ $('scan').onclick=()=>{view.hl=null;scan()}
 const idleUi=()=>(!busy||SK)&&!$('modal').open&&S&&S.camp!==2
 $('block').addEventListener('pointerdown',e=>{if(!e.isPrimary)return;e.preventDefault();block()})
 $('kUp').onclick=$('kPrev').onclick=()=>moveSkin(-1);$('kDown').onclick=$('kNext').onclick=()=>moveSkin(1);$('kShip').onclick=closeSkin;$('kGear').onclick=()=>$('oGear').onclick()
-{let y0=null;ui.addEventListener('pointerdown',e=>{y0=SK?e.clientY:null});ui.addEventListener('pointerup',e=>{if(SK&&y0!=null&&Math.abs(e.clientY-y0)>24)moveSkin(e.clientY<y0?1:-1);y0=null})}
+{let y0=null,sw=0;const on=e=>SK&&!$('modal').open&&(e.target===ui||$('sov').contains(e.target)) // a swipe may start on a list line
+addEventListener('pointerdown',e=>{y0=on(e)?e.clientY:null;sw=0});addEventListener('pointerup',e=>{if(SK&&y0!=null&&Math.abs(e.clientY-y0)>24){sw=performance.now();moveSkin(e.clientY<y0?1:-1)}y0=null});addEventListener('pointercancel',()=>y0=null)
+$('sov').addEventListener('click',e=>{if(performance.now()-sw<300){e.stopPropagation();e.preventDefault()}},true)}
 $('oFoe').onclick=()=>$('tip').onclick();$('oHack').onclick=()=>throwStar()
 $('oVie').onclick=()=>{if(!idleUi())return;G.potion+G.elixir>0&&foe?pouch():inventory(false)}
 $('oShip').onclick=async()=>{if(!idleUi())return;const c=await panel('Vaisseau','Pont '+Math.max(1,S.p)+' · '+img(COIN_URL,14)+' <b>'+G.gold+'</b> crédits',[['Apparence'],['Escouade'],['Inventaire'],['Plan de la station'],['Base de données'],['Fermer']],null,true);[()=>openSkin(),()=>$('team').onclick(),()=>$('stars').onclick(),()=>$('map').onclick(),()=>bestiary(true)][c]?.()}

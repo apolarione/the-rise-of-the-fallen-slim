@@ -109,7 +109,9 @@ rep("if(!cp)drawArena(now);drawBoard(now)}","if(SK)drawSkin(now);else{if(!cp)dra
 rep("const idleUi=()=>!busy&&","const idleUi=()=>(!busy||SK)&&")
 rep("$('help').onclick=async()=>{if(busy||","$('help').onclick=async()=>{if(busy&&!SK||")
 rep("$('oFoe').onclick=","""$('kUp').onclick=$('kPrev').onclick=()=>moveSkin(-1);$('kDown').onclick=$('kNext').onclick=()=>moveSkin(1);$('kShip').onclick=closeSkin;$('kGear').onclick=()=>$('oGear').onclick()
-{let y0=null;ui.addEventListener('pointerdown',e=>{y0=SK?e.clientY:null});ui.addEventListener('pointerup',e=>{if(SK&&y0!=null&&Math.abs(e.clientY-y0)>24)moveSkin(e.clientY<y0?1:-1);y0=null})}
+{let y0=null,sw=0;const on=e=>SK&&!$('modal').open&&(e.target===ui||$('sov').contains(e.target)) // a swipe may start on a list line
+addEventListener('pointerdown',e=>{y0=on(e)?e.clientY:null;sw=0});addEventListener('pointerup',e=>{if(SK&&y0!=null&&Math.abs(e.clientY-y0)>24){sw=performance.now();moveSkin(e.clientY<y0?1:-1)}y0=null});addEventListener('pointercancel',()=>y0=null)
+$('sov').addEventListener('click',e=>{if(performance.now()-sw<300){e.stopPropagation();e.preventDefault()}},true)}
 $('oFoe').onclick=""")
 rep("addEventListener('keydown',e=>{if(e.key==='Escape')sel=null\n","addEventListener('keydown',e=>{if(e.key==='Escape')sel=null\n if(SK&&!$('modal').open){if(e.key==='ArrowUp')moveSkin(-1);if(e.key==='ArrowDown')moveSkin(1);if(e.key==='Escape')closeSkin();return}\n")
 # the way in stays on screen when the bag is long

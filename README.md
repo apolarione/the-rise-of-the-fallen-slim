@@ -60,7 +60,7 @@ Le script régénère `index.html` à la racine du dépôt. Ouvre-le ensuite dan
 - `src/patch20.py` : textes SF. `src/patch21.py` : interface SF (palette, police monospace, châssis, décors animés). `src/patch22.py` : Surcharge (retirée par le patch 24), icônes de cellules, icône de station.
 - `src/patch24.py` : combat V2, tour du joueur (grille, Puissance, TIR, Scan, équilibrage). `src/patch25.py` : tour ennemi (rythmes, esquive, défense). `src/patch26.py` : esquive des deux côtés et Dynamo. `src/patch27.py` : écran de combat des maquettes (216 × 384 px natifs, agrandis par un facteur entier), bouton Bloquer, mode gaucher. `src/patch28.py` : cube de test, tutoriels cathodiques, fenêtres claires. `src/patch29.py` : lisibilité de la scène et des fenêtres. `src/patch30.py` : skins, niveaux et migration des anciennes sauvegardes (table `SKINS` : niveau et effet de chaque skin ; `xpNeed` : courbe d'XP). Pour revoir les anciens ennemis, mets `FOE_TEST` à 0 dans `patch28.py` et reconstruis.
 - `src/ui_assets.py` : recopie les images d'interface depuis `../ASSETS` (à relancer seulement si elles changent). `src/robot_d.json` : durées des images du robot, affichées par `robot_sheets.py`.
-- `src/robot_sheets.py` : convertit les GIF des robots (`../Robot <couleur>/`) en planches `spr2/robot_<couleur>.png`. Il demande Pillow (`pip install pillow`) et ne sert que si les GIF changent.
+- `src/robot_sheets.py` : convertit les GIF des robots (`../Robot <couleur>/`) en planches `spr2/robot_<couleur>.webp`. Il demande Pillow (`pip install pillow`) et ne sert que si les GIF changent.
 - `src/build.py` : intègre les images (`spr2/`, `rooms/`, `wolf/`, `slim.webp`) dans `index.html`.
 - `src/live_edits.json` : petits réglages de position des monstres.
 
