@@ -112,6 +112,20 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
 - **Un seul texte à la fois dans la scène** : le titre de salle, le résultat du Scan et le compteur de coups ne se chevauchent jamais.
 - La borne et l'écran titre passent à la nouvelle DA avec l'étape 5.
 
+### 0.6 septies MODE VEILLE (23/12) — remplace la borne de recharge, le marchand sur place et l'incubateur
+**Idée [U]** : en mode veille, la conscience de Pod se connecte à un serveur.
+- **Scène du haut** [U] : Pod « dort » au milieu de la scène. Lumière du sas baissée, visière éteinte ou en pulsation lente, câble ou faisceau vers le serveur [GD]. Le marchand n'est plus dans la pièce.
+- **Écran du bas** [U] : effet cathodique des tutoriels (fond sombre, bandes qui descendent, texte bleu LED). C'est l'intérieur du serveur. Les boutons reprennent ceux du menu Skin, avec une icône à droite de chaque choix :
+  1. **ÉQUIPE** : liste des créatures de Pod [U]. Chaque ligne : portrait, nom, PV, élément. Reprend toutes les actions de l'ancienne Escouade.
+  2. **MARCHAND** : appel radio façon Codec de Metal Gear Solid [U]. Deux portraits face à face, Pod à gauche, le marchand à droite, onde de fréquence au milieu, texte qui s'écrit lettre par lettre. Un appui affiche tout le texte [GD]. Ensuite, la liste d'achats. Dessin original : on reprend le principe, ni l'interface ni les sons de Konami.
+  3. **IMPRIMANTE 3D** : remplace l'incubateur [U]. Les œufs deviennent des **plans 3D** : « Plan 3D » (œuf xéno) et « Plan 3D rare » (œuf rare). Mêmes prix, mêmes chances d'en trouver, mêmes durées (1 h et 3 h, même jeu fermé), 2 emplacements [GD]. La créature apparaît couche par couche selon l'avancement.
+  4. **RÉVEIL** : quitte la veille et monte au pont suivant [GD].
+- **Crédits** [U] : ils deviennent des sortes de cartes (cartes de données). Le mot « crédits » reste [GD]. Remplace la pièce partout : en-tête, butin, prix, animation de gain.
+- Vocabulaire [GD] : « Borne de recharge » devient « Mode veille », « Activer la borne » devient « Se mettre en veille ». La cellule d'énergie reste le coût d'entrée, et la veille répare toujours toute l'équipe.
+- Rien à perdre : les œufs et les incubations des anciennes sauvegardes deviennent des plans et des impressions, sans changer l'heure de fin.
+- Mode Gaucher : icônes à gauche, comme dans l'écran Skin gaucher.
+- Mouvement réduit : bandes et texte lettre par lettre coupés.
+
 ### 0.7 Ordre de travail
 1. Combat : grille 6×4, Puissance, TIR court et maintenu, élément dominant, Scan.
 2. Tour ennemi : ESQUIVE et défense.
