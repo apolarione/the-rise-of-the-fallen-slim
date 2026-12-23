@@ -8,8 +8,8 @@ def cut(a,z,b):
     assert t.count(a)==1,(t.count(a),a[:120]);i=t.index(a);j=t.index(z,i);t=t[:i]+b+t[j:]
 
 # ---- rules
-cut("const WIN={dodge:","async function strike(ms){","""// D: untouchable time, TOL: a gesture may come this late after the hit, REC: recovery, PERF: perfect dodge, PX: length of a slide
-const DK={D:450,TOL:80,REC:200,PERF:200,PX:14}
+cut("const WIN={dodge:","async function strike(ms){","""// D: untouchable time, TOL: a dodge may start this late after the hit, REC: recovery, PERF: perfect dodge, PX: length of a slide
+const DK={D:450,TOL:80,REC:120,PERF:200,PX:14}
 // dk: dodge in progress, dkq: gesture kept for the end of the recovery, dkl: dodges of this turn, guard: Pod blocks until the next hit
 let atk=null,dk=null,dkq=null,dkl=[],guard=false
 let ripT=0 // Infinity while Pod counter-attacks, then the end of it: gestures wait
@@ -29,9 +29,10 @@ function dodge(dir,t=performance.now(),id=null,tap=false){
   dk.end=Math.min(dk.end,t);return dkGo(dir,t,true,null)}
  if(t<dkEnd())dkq={dir,t,tap:tap?id:null};else dkGo(dir,t,true,tap?id:null)}
 function block(){if(!canReact())return;dkq=null;if(guard)return;guard=true;view.gd=performance.now();tone(520,.1,'triangle',.07);buzz(15)}
+// a kept gesture (fresh = false) protects but does not counter-attack: hammering is safe, aiming pays
 function dodgedAt(beat){let r=null;for(const k of dkl){
- if(k.t<=beat&&beat<k.end){if(beat-k.t<=DK.PERF)return'perfect';r='dodge'}
- else if(k.fresh&&k.t>beat&&k.t<=beat+DK.TOL)r='dodge'}
+ if(k.t<=beat&&beat<k.end){if(k.fresh&&beat-k.t<=DK.PERF)return'perfect';r='dodge'}
+ else if(k.t>beat&&k.t<=beat+DK.TOL)r='dodge'}
  return r}
 function dkReset(){dkq=null;ripT=0;guard=false;view.gd=0}
 // fingers: followed from the moment they land, so one that was already there can slide at any time
@@ -60,7 +61,7 @@ cut("async function strike(ms){","const coachGone=","""async function strike(ms)
  await wait(d);while(performance.now()<a.beat)await wait(1)
  dkStep(performance.now());let ok=dodgedAt(a.beat)
  // TOL, plus one picture at 30 per second for an event still on its way
- if(!ok){await wait(DK.TOL+35);ok=dodgedAt(a.beat)}
+ if(!ok){await wait(DK.TOL+35);dkStep(performance.now());ok=dodgedAt(a.beat)}
  if(!ok&&guard){ok='def';view.gdHit=performance.now()}
  guard=false;view.gd=0;atk=null;return ok
 }
@@ -130,6 +131,8 @@ rep("'Tir chargé : <b>toute la jauge</b>, bien plus fort'","'À partir de 2 cra
 rep("Appui <b>maintenu</b> : toute la jauge, bien plus fort.","Appui <b>maintenu</b>, à partir de 2 crans : toute la jauge, bien plus fort.")
 
 # ---- words
+# new key: the rules changed, so old saves see it once more
+rep("if(!(G.learn??={}).dodge){G.learn.dodge=1;save();","if(!(G.learn??={}).dodge2){G.learn.dodge2=1;save();")
 rep("coach({h:'ATTAQUE',p:'Agis quand le cadre <b>touche le bouton</b>.',anim:[[6,'ESQUIVE','Glisse, gauche ou droite : <b>0 dégât</b>',1],[7,'BLOQUER','Un appui : <b>dégâts divisés par 2</b>']],end:'Un seul essai par coup.'})",
 "coach({h:'ATTAQUE',anim:[[6,'ESQUIVE','Glisse ou touche, autant que tu veux. <b>0 dégât.</b>',1],[7,'BLOQUER','Un appui te protège jusqu’au coup. <b>Dégâts divisés par 2.</b>']],end:'Esquive au dernier moment : <b>contre-attaque !</b>'})")
 rep("quand le cadre touche le bouton, <b>glisse à gauche ou à droite</b> pour esquiver (0 dégât, +1 cran) ou touche <b>Bloquer</b> (dégâts ÷ 2). Un essai par coup.",

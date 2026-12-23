@@ -1411,8 +1411,8 @@ const RHY={'Siphon':1000,'Holospectre':1250,'Arachnodrone':900,'Sporoïde':1150,
 function rhythm(f){if(f.boss||f.name==='Drake-X')return[1000,-800,700,600]
  const d=RHY[f.name]||1100;return f.guard?S.p<2?[d,Math.max(600,d*.7)]:[d,Math.max(600,d*.7),Math.max(550,d*.6)]:[d]}
 const SHARE=[0,1,.6,.45]
-// D: untouchable time, TOL: a gesture may come this late after the hit, REC: recovery, PERF: perfect dodge, PX: length of a slide
-const DK={D:450,TOL:80,REC:200,PERF:200,PX:14}
+// D: untouchable time, TOL: a dodge may start this late after the hit, REC: recovery, PERF: perfect dodge, PX: length of a slide
+const DK={D:450,TOL:80,REC:120,PERF:200,PX:14}
 // dk: dodge in progress, dkq: gesture kept for the end of the recovery, dkl: dodges of this turn, guard: Pod blocks until the next hit
 let atk=null,dk=null,dkq=null,dkl=[],guard=false
 let ripT=0 // Infinity while Pod counter-attacks, then the end of it: gestures wait
@@ -1432,9 +1432,10 @@ function dodge(dir,t=performance.now(),id=null,tap=false){
   dk.end=Math.min(dk.end,t);return dkGo(dir,t,true,null)}
  if(t<dkEnd())dkq={dir,t,tap:tap?id:null};else dkGo(dir,t,true,tap?id:null)}
 function block(){if(!canReact())return;dkq=null;if(guard)return;guard=true;view.gd=performance.now();tone(520,.1,'triangle',.07);buzz(15)}
+// a kept gesture (fresh = false) protects but does not counter-attack: hammering is safe, aiming pays
 function dodgedAt(beat){let r=null;for(const k of dkl){
- if(k.t<=beat&&beat<k.end){if(beat-k.t<=DK.PERF)return'perfect';r='dodge'}
- else if(k.fresh&&k.t>beat&&k.t<=beat+DK.TOL)r='dodge'}
+ if(k.t<=beat&&beat<k.end){if(k.fresh&&beat-k.t<=DK.PERF)return'perfect';r='dodge'}
+ else if(k.t>beat&&k.t<=beat+DK.TOL)r='dodge'}
  return r}
 function dkReset(){dkq=null;ripT=0;guard=false;view.gd=0}
 // fingers: followed from the moment they land, so one that was already there can slide at any time
@@ -1462,14 +1463,14 @@ async function strike(ms){
  await wait(d);while(performance.now()<a.beat)await wait(1)
  dkStep(performance.now());let ok=dodgedAt(a.beat)
  // TOL, plus one picture at 30 per second for an event still on its way
- if(!ok){await wait(DK.TOL+35);ok=dodgedAt(a.beat)}
+ if(!ok){await wait(DK.TOL+35);dkStep(performance.now());ok=dodgedAt(a.beat)}
  if(!ok&&guard){ok='def';view.gdHit=performance.now()}
  guard=false;view.gd=0;atk=null;return ok
 }
 const coachGone=async()=>{while($('coach').classList.contains('show'))await wait(80)}
 async function foeAttack(){
  wantShot=null;dropPress();dk=null;dkl=[];dkReset();foeTurn=true;hud()
- if(!(G.learn??={}).dodge){G.learn.dodge=1;save();coach({h:'ATTAQUE',anim:[[6,'ESQUIVE','Glisse ou touche, autant que tu veux. <b>0 dégât.</b>',1],[7,'BLOQUER','Un appui te protège jusqu’au coup. <b>Dégâts divisés par 2.</b>']],end:'Esquive au dernier moment : <b>contre-attaque !</b>'});await coachGone();await wait(350)}
+ if(!(G.learn??={}).dodge2){G.learn.dodge2=1;save();coach({h:'ATTAQUE',anim:[[6,'ESQUIVE','Glisse ou touche, autant que tu veux. <b>0 dégât.</b>',1],[7,'BLOQUER','Un appui te protège jusqu’au coup. <b>Dégâts divisés par 2.</b>']],end:'Esquive au dernier moment : <b>contre-attaque !</b>'});await coachGone();await wait(350)}
  try{await foeCombo()}finally{atk=null;dropPress();dkReset();foeTurn=false;hud()}
 }
 async function foeCombo(){
