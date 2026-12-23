@@ -14,7 +14,7 @@ g = lambda p: sorted(glob.glob(os.path.join(I, p)))
 ui = g('01 Fonds/1x/*.png') + [f for f in g('02 Orbes/1x/*.png') if 'violet' not in f] + g('03 Boutons/1x/*.png') \
    + g('04 Onglets/1x/onglet-*.png') + g('04 Onglets/1x/icone-pirater.png') + g('08 Objets/1x/*.png') \
    + [f for f in g('05 HUD/1x/*.png') if 'portrait' not in f and 'symbole' not in f and 'entete-ennemi' not in f] + g('05 HUD/1x/portrait-cube-test.png')
-skip = ('esquive.png', 'esquive-planche-4.png', 'onglet-pirater-actif.png', 'onglet-vaisseau-actif.png', 'onglet-apparence.png')
+skip = ('esquive.png', 'esquive-planche-4.png', 'onglet-pirater-actif.png', 'onglet-vaisseau.png', 'onglet-vaisseau-actif.png', 'onglet-apparence.png')
 copy([f for f in ui if os.path.basename(f) not in skip], 'ui')
 copy([f for f in g('03 Boutons gaucher/1x/*.png') if os.path.basename(f) not in skip], 'ui_gau')
 copy(g('02 Orbes/daltonien/1x/*.png'), 'ui_dal')
@@ -33,6 +33,7 @@ v = lambda p: sorted(glob.glob(os.path.join(A, p)))
 off = lambda f: 'desactive' in f and 'imprimer' not in f or 'icone-' in f or ('retour' in f or 'quitter' in f) and 'choisi' in f
 copy([f for f in v('Mode veille/0[3-7]*/1x/*.png') + v('Mode veille - achats/*/1x/*.png') if not off(os.path.basename(f))], 'ui_vei')
 for f in g('09 Ecran titre/1x/*.png'): shutil.copyfile(f, os.path.join(HERE, 'ui', os.path.basename(f)))
+shutil.copyfile(os.path.join(A, 'Onglet pod', '1x', 'onglet-pod.png'), os.path.join(HERE, 'ui', 'onglet-pod.png'))
 # animated title logo, instead of the first one
 os.remove(os.path.join(HERE, 'ui', 'logo.png'))
 for f in v('Logo titre glitch/1x/*.png'): shutil.copyfile(f, os.path.join(HERE, 'ui', os.path.basename(f)))

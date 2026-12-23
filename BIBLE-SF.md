@@ -158,6 +158,42 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
 - Déroulé, environ 3 s [GD] : une petite rangée d'orbes sombres ; un doigt fait glisser un orbe ; les 3 orbes alignés deviennent vifs, éclatent, et leurs particules volent vers la barre ; la barre se remplit de la couleur des orbes ; courte pause, puis reprise.
 - Animation dessinée par le jeu avec les vraies images (orbes, jauge), dans l'écran cathodique bleu. Elle suit le réglage « Daltonien ». La barre monte de la vraie valeur d'un alignement de 3. Animations réduites : une image fixe avec les 3 orbes alignés et la barre remplie.
 
+### 0.6 duodecies Esquive libre et blocage tenu (23/12, après essai sur téléphone) — prime sur § 0.4, § 0.6 ter et § 0.6 quinquies
+- Constat de l'utilisateur : aucune esquive réussie. Cause : le geste était jugé à l'instant où le doigt se pose, avec un seul essai par coup et une fenêtre de 300 ms.
+- **BLOQUER n'a plus de timing** [U] : un appui met Pod en garde, et il y reste **jusqu'au coup suivant**. Dégâts ÷ 2. Possible dès le début du tour ennemi. La garde s'arrête après le coup, donc un enchaînement demande un appui par coup [GD]. Une feinte ne la casse pas [GD].
+- **ESQUIVE quand on veut, autant qu'on veut** [U], comme dans Expedition 33 : plus d'essai unique, plus de « Trop tôt ». Chaque geste lance une vraie esquive, visible tout de suite, pendant tout le tour ennemi.
+- Réglages [GD] : Pod est intouchable 450 ms à partir du moment où **le glissé est reconnu** (14 px), plus 80 ms de tolérance si le geste arrive juste après l'impact. Puis 200 ms de récupération. Un geste fait pendant la récupération est gardé et part dès qu'elle finit. Marteler marche donc souvent, mais pas toujours.
+- Commandes [GD] : glisser **n'importe où dans la moitié basse** de l'écran, ou toucher le bouton ESQUIVE. Le doigt peut rester posé et repartir dans l'autre sens.
+- **Esquive parfaite = contre-attaque** [U] : geste lancé dans les 200 dernières ms avant l'impact [GD]. Pod évite le coup et riposte aussitôt par un tir gratuit, de la force d'un tir simple (1 cran), avec la couleur dominante de la jauge et la faiblesse prise en compte [GD]. La contre-attaque remplace le bonus de +1 cran et ne coûte rien.
+- Une contre-attaque par esquive parfaite, donc plusieurs possibles dans un enchaînement [GD]. L'attaque suivante ne s'annonce qu'une fois la riposte finie (environ 400 ms). Elle peut achever l'ennemi, ce qui arrête son tour. Texte « Contre-attaque ! », court ralenti, son et vibration propres.
+- Une esquive normale évite tous les dégâts, sans riposte. Rose rend 3 PV pour toute esquive réussie.
+- Esquiver annule la garde : c'est le choix entre sécurité et bonus [GD]. Une feinte ne punit plus ; elle fait seulement partir l'esquive trop tôt.
+- « Temps d'esquive : long » et le skin Noir allongent les 450 ms (×1,5 et +25 %).
+- Tutoriel ATTAQUE : « ESQUIVE : glisse ou touche, autant que tu veux. 0 dégât. » et « BLOQUER : un appui te protège jusqu'au coup. Dégâts divisés par 2. » La phrase « Un seul essai par coup » disparaît.
+
+### 0.6 terdecies Tir chargé : 2 crans au moins (23/12) — complète § 0.3
+- **Pas de tir chargé avec un seul cran** [U]. Il en faut au moins 2 [GD].
+- Avec 1 cran, maintenir TIR ne lance pas la charge : le bouton ne se remplit pas et le texte « 2 crans pour charger » s'affiche [GD]. Relâcher ne tire pas et ne coûte rien. L'appui court fait toujours un tir simple.
+- Tutoriel du tir et aide : préciser « à partir de 2 crans ».
+
+### 0.6 quaterdecies Avancer de gauche à droite (23/12) — prime sur toute règle de décor et de porte plus haut
+- **Pod avance toujours de gauche à droite dans le décor en longueur** [U] : il bat un ennemi, puis avance vers le suivant. Il ne revient jamais en arrière.
+- **Entre deux salles d'un même pont** [GD] : pas de porte ni de fondu. Le décor défile vers la gauche pendant que Pod et ses alliés avancent, environ 1 s, et l'ennemi suivant entre par la droite avec le décor. Un appui raccourcit.
+- **Fin du pont** [U] : s'il y a une porte à droite, Pod y va et l'animation de porte se joue. Sinon, on passe autrement : Pod sort par le bord droit, fondu court, pont suivant [GD].
+- Positions du centre de la vue, sur l'image de 1102 px [GD] :
+
+| Décor | Salle 1 | Salle 2 | Salle 3 | Sortie |
+|---|---|---|---|---|
+| Pont 1 | 120 | 270 | 420 | porte à 551 |
+| Pont 2 | 260 | 570 | 880 | pas de porte à droite : bord droit |
+| Pont 3 | 180 | 480 | 780 | porte à 1016 |
+
+- La porte du pont 2, à gauche (90), est l'**entrée** : Pod en sort à l'arrivée, ce qui suit la porte prise à la fin du pont 1 [GD]. Au pont 3, Pod entre par le bord gauche.
+- Les ponts suivants reprennent ces 3 décors dans le même ordre. Après un Réveil, Pod entre au début du pont suivant.
+- Animations réduites : changement direct, sans défilement.
+
+- **L'onglet « VAISSEAU » s'appelle « POD »** [U], fenêtre comprise, avec une petite tête de Pod à la place de l'icône de vaisseau [GD]. Images : `ASSETS/Onglet pod/`.
+
 ### 0.7 Ordre de travail
 1. Combat : grille 6×4, Puissance, TIR court et maintenu, élément dominant, Scan.
 2. Tour ennemi : ESQUIVE et défense.
