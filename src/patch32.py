@@ -118,6 +118,12 @@ async function bossWake(){await bossPhase2();save();busy=false;hud();armHint()}
 // end of phase 1: the glass gives way, the liquid runs out, the creature stays asleep on the floor of the tank
 async function bossBreak(){bossAct('1-mort',RM.matches?1:1890,1);tone(1400,.25,'square',.04);tone(80,.5,'sawtooth',.08);tone(140,1.4,'triangle',.05,.3);view.shake=performance.now()+300;buzz([40,30,60]);await wait(RM.matches?300:2300)}
 // out of swaps: the tank breaks, the creature comes out. A tap skips to the end.
+// the shock wave of the awakening empties the Power gauge
+function bossWave(){const full=notches();S.pw={pts:0,by:[0,0,0,0],last:pwOf().last};view.wave=performance.now();view.shake=view.wave+450;tone(52,.7,'sawtooth',.1);tone(420,.35,'square',.04,.05);buzz([90,40,60]);if(full)float(slimX(),GY-66,'Puissance vidée !','#ff9a3c',1)}
+function drawWave(c,now){const u=(now-(view.wave??-1e5))/800;if(u<0||u>=1||RM.matches)return
+ for(const[d,col]of[[0,'#fff'],[.07,'#86ffff'],[.16,'#09cee9']]){const R=(E.out(u)-d)*230;if(R<8)continue
+  c.fillStyle=col;c.globalAlpha=u>.75?.5:1;for(let a=0,n=Math.ceil(R*2.6);a<n;a++){const x=Math.round(foeX()+Math.cos(a/n*6.283)*R),y=Math.round(GY-38+Math.sin(a/n*6.283)*R*.55);if(y>0&&y<111)c.fillRect(x,y,3,2)}}
+ c.globalAlpha=1}
 async function bossPhase2(){
  busy=true;wantShot=null;sel=null;hud();await wait(500);if(!foe?.boss)return
  if(!RM.matches){
@@ -125,7 +131,7 @@ async function bossPhase2(){
   let stop=0;const f=()=>{stop=1};addEventListener('pointerdown',f,true)
   const t0=performance.now();while(!stop&&performance.now()-t0<B_TR_T){while(cue.length&&performance.now()-t0>=cue[0][0])cue.shift()[1]();await wait(40)}
   removeEventListener('pointerdown',f,true)}
- bossStage(2);foe.hp=Math.max(foe.hp,Math.ceil(foe.life*BOSS_MIN));foe.count=foe.every;foe.known=0;view.scan=-1e5;view.bs=null;view.dx=view.dy=0;save();hud();banner('Phase 2');tone(110,.5,'sawtooth',.07);await wait(500)}
+ bossStage(2);foe.hp=Math.max(foe.hp,Math.ceil(foe.life*BOSS_MIN));foe.count=foe.every;foe.known=0;view.scan=-1e5;view.bs=null;view.dx=view.dy=0;bossWave();save();hud();await wait(RM.matches?300:650);banner('Phase 2');tone(110,.5,'sawtooth',.07);await wait(500)}
 function drawArena(now){""")
 rep(" if(foe&&view.a>0){\n  const m=foe,w="," if(foe?.boss&&view.a>0){drawBoss(c,now);const sw=(now-(view.scan||-1e5))/1000;if(sw>0&&sw<1){const yy=Math.round(GY-Math.abs(Math.sin(sw*Math.PI*1.5))*76);c.fillStyle='#09cee966';c.fillRect(Y-46,yy-3,92,7);c.fillStyle='#86ffff';c.fillRect(Y-46,yy,92,1)}}\n else if(foe&&view.a>0){\n  const m=foe,w=")
 rep("if(FOE_TEST&&isCube(f))return k;return FACE[f.name]","if(f.face)return f.face;if(FOE_TEST&&isCube(f))return k;return FACE[f.name]")
@@ -194,4 +200,8 @@ rep("+'Attaque dans <b","+(bossIs(1)?'Réveil':'Attaque')+' dans <b")
 rep(" if(foe.guard){\n  if(Math.random()<(bag?.7:.4))"," if(bossIs(1)){G.rare++;out.push(img(ITEMS.rare.url)+' '+ITEMS.rare.name)}\n if(foe.guard){\n  if(Math.random()<(bag?.7:.4))")
 # the shuffle can never loop for ever: it stops if the grid was replaced meanwhile, or after 2000 tries
 rep(" let tries=0\n do{const ts="," if(grid[0][0]!==all[0])return\n let tries=0\n do{if(tries>2000){fillFresh();return}const ts=")
+rep(" drawArenaFx(c,now)\n"," drawArenaFx(c,now);drawWave(c,now)\n")
+# titles on a dark band above Pod's face; the level line waits for the XP line to leave
+rep("c.globalAlpha=u<.12||u>.85?.6:1;txt(s,108+dx,40,'#fff4de',px,.5,'#2d2623')","const bh=px===18?22:14;c.globalAlpha=u<.12||u>.85?.5:.92;c.fillStyle='#2d2623';c.fillRect(-OX,31,W0,bh);c.fillStyle='#09cee9';c.fillRect(-OX,31+bh,W0,1);c.globalAlpha=u<.12||u>.85?.6:1;txt(s,108+dx,33,'#fff4de',px,.5,'#2d2623')")
+rep("tone(f,.16,'triangle',.1,i*.09))},500)}","tone(f,.16,'triangle',.1,i*.09))},950)}")
 open('template.html','w').write(t);print('ok32')

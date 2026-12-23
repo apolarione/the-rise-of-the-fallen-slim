@@ -149,7 +149,9 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
 - **PV à 0 en phase 1** : victoire immédiate, sans phase 2. Récompense en plus : 1 plan 3D rare [GD]. Le joueur peut encore tirer après son 12e échange : le réveil se déclenche quand il n'a plus de cran à tirer ou quand il tente un 13e échange.
 - **Compteur à 0** : transition, puis phase 2. La créature garde ses PV restants, avec un minimum de 40 % [GD]. Elle attaque plus fort, enchaîne les coups, ajoute une feinte et change de faiblesse, donc il faut refaire un Scan [GD].
 - Critères à mesurer : un joueur qui vise gagne en phase 1 dans 45 à 55 % des cas, un joueur au hasard dans 10 % au plus. Un joueur qui vise et réussit 70 % de ses esquives bat la phase 2 dans au moins 80 % des cas. Variables : PV de la cuve, puis attaque de la phase 2.
+- **Le réveil vide la jauge de Puissance** [GD], par une onde de choc visible : sans cela, une jauge gardée pleine tue la phase 2 avant sa première attaque.
 - Phase et compteur sont sauvegardés : fermer le jeu ne remet pas la limite à 12.
+- Réglages retenus après mesure : 551 PV, 12 échanges, minimum 40 %. L'attaque de la phase 2 se règle après le changement de jauge.
 
 ### 0.7 Ordre de travail
 1. Combat : grille 6×4, Puissance, TIR court et maintenu, élément dominant, Scan.

@@ -18,7 +18,7 @@ skip = ('esquive.png', 'esquive-planche-4.png', 'onglet-pirater-actif.png', 'ong
 copy([f for f in ui if os.path.basename(f) not in skip], 'ui')
 copy([f for f in g('03 Boutons gaucher/1x/*.png') if os.path.basename(f) not in skip], 'ui_gau')
 copy(g('02 Orbes/daltonien/1x/*.png'), 'ui_dal')
-copy([f for f in g('06 Ecran skin/1x/*.png') if 'robot-orange' not in f and 'orange-bloque' not in f], 'ui_skin')
+copy([f for f in g('06 Ecran skin/1x/*.png')], 'ui_skin')
 # list order = unlock order: put the matching number (drawn top right) on each line
 from PIL import Image
 ORDER, DRAWN = 'orange rouge vert jaune bleu violet rose noir or'.split(), 'orange bleu vert noir rose rouge jaune violet or'.split()
