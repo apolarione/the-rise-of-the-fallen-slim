@@ -63,7 +63,7 @@ cut(" await wait(150);view.foeAtk=performance.now()\n"," const fy=GY-foe.pic.hei
  const seq=rhythm(foe),hits=seq.filter(d=>d>0).length;let taken=0
  for(const ms of seq){
   const ok=await strike(ms);if(ms<0)continue
-  if(ok==='dodge'){addPow(domElem(),PW_NOTCH/(S.aff===domElem()?1.5:1));float(slimX()+4,GY-76,'+1 cran','#5ff3ff')}
+  if(ok==='dodge'){addPow(domElem(),PW_NOTCH,1);float(slimX()+4,GY-76,'+1 cran','#5ff3ff')}
   else{
    const dmg=Math.max(1,Math.round(foe.atk*SHARE[hits]*(ok?.5:1)));taken+=dmg
    view.shake=performance.now()+280;tone(90,.3,'square',.08);buzz(60)

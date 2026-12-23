@@ -49,23 +49,23 @@ rep("</style>","""#ctl{position:absolute;left:calc(var(--u)*7);right:calc(var(--
 # ---------- gauge filling: replaces the damage of each match
 rep("""  if(count[S.aff])S.charge=Math.min(CHARGE_MAX,(S.charge||0)+count[S.aff])
 ""","")
-cut("  for(let t=0;t<4;t++)if(count[t]){const per=","\n","  if(combo===1&&swap)pwOf().last=grid[runs[0].cells[0][0]][runs[0].cells[0][1]].t\n  for(let t=0;t<4;t++)if(count[t])addPow(t,count[t]);hud()")
+cut("  for(let t=0;t<4;t++)if(count[t]){const per=","\n","  if(combo===1&&swap)pwOf().last=grid[runs[0].cells[0][0]][runs[0].cells[0][1]].t\n  for(let t=0;t<4;t++)if(count[t])addPow(t,count[t]*(combo===1&&swap?PW_SWAP:PW_FALL));hud()")
 rep("const count=[0,0,0,0,0];const mult=.6**(combo-1)","const count=[0,0,0,0,0]")
 rep("if(i++%2===0)flyer(p,foeCenter(),ELEM[o.t].fx,i*12)","if(i++%2===0)flyer(p,pwPt(),ELEM[o.t].fx,i*12,320)")
 rep("  // damage & effects","  // gauge & effects")
 
 # ---------- shots
-cut("let lastRes=0,lastSE=0","async function resolve(swap){","""const PW_NOTCH=3,PW_N=7,PW_MAX=PW_NOTCH*PW_N,HOLD=600,TAP=250
+cut("let lastRes=0,lastSE=0","async function resolve(swap){","""const PW_NOTCH=8,PW_SWAP=4,PW_FALL=1,WEAK_K=2.5,CHARGE_K=.05,PW_N=7,PW_MAX=PW_NOTCH*PW_N,HOLD=600,TAP=250
 const shotBase=()=>3+Math.max(1,S.p)
 const pwOf=()=>S.pw??={pts:0,by:[0,0,0,0],last:S.aff??1}
 const notches=()=>Math.floor(pwOf().pts/PW_NOTCH+1e-6)
 function pwPt(){const b=$('pw').getBoundingClientRect();return[b.left+b.width/2,b.top+b.height*.7]}
 // `by` mirrors what is in the gauge: its sum never exceeds the gauge, older cells give way to new ones
 function fitPow(){const w=pwOf(),s=w.by.reduce((a,b)=>a+b);if(s>w.pts&&s>0)w.by=w.by.map(v=>v*w.pts/s)}
-function addPow(e,n){const w=pwOf(),g=n*(S.aff===e?1.5:1);w.by[e]+=g;w.pts=Math.min(PW_MAX,w.pts+g);fitPow()}
+function addPow(e,n,raw){const w=pwOf(),g=n*(!raw&&S.aff===e?1.5:1);w.by[e]+=g;w.pts=Math.min(PW_MAX,w.pts+g);fitPow()}
 function domElem(){const w=pwOf(),m=Math.max(...w.by);return m<=0||w.by[w.last]>=m-1e-6?w.last:w.by.indexOf(m)}
 function shotDmg(n,e){const weak=e===foe.weak
- let d=n*shotBase()*(1+.1*(n-1))*(weak?2:1)*(1+.15*allyBonus(e))*(wolfUp()?1.5:1)
+ let d=n*shotBase()*(1+CHARGE_K*(n-1))*(weak?WEAK_K:1)*(1+.15*allyBonus(e))*(wolfUp()?1.5:1)
  if(!weak)d*=foe.ab==='resist'?.25:foe.ab==='shield'?.5:1
  return Math.max(1,Math.round(d))}
 let wantShot=null
@@ -111,7 +111,7 @@ cut(" {const rs=findRuns(),L=Math.max("," await resolve([a,b])","")
 cut(" if((S.charge||0)>=CHARGE_MAX&&!(G.learn","\n","")
 rep(" save();busy=false;hud();armHint()\n\n"," save();busy=false;hud();armHint();flushShot();if(busy)return\n")
 rep("async function goCamp(){S.charge=0;","async function goCamp(){S.pw=null;")
-rep(" ball=null;Object.assign(view,{sc:.2,a:0,dx:30,dy:0})"," wantShot=null;foe.known=dex.includes(foe.name)?1:0\n ball=null;Object.assign(view,{sc:.2,a:0,dx:30,dy:0})")
+rep(" ball=null;Object.assign(view,{sc:.2,a:0,dx:30,dy:0})"," wantShot=null;{const w=pwOf();w.pts=Math.min(w.pts,3*PW_NOTCH);fitPow()}foe.known=dex.includes(foe.name)?1:0\n ball=null;Object.assign(view,{sc:.2,a:0,dx:30,dy:0})")
 rep("hintMove=(foe&&findMoveOf(foe.weak))||findMove()","hintMove=(foe&&foe.known&&findMoveOf(foe.weak))||findMove()")
 
 # ---------- balance (bot-tuned): enemies last 4-8 moves, hacked units keep their old HP
@@ -181,6 +181,7 @@ rep("  c.restore()}\n if(view.flee&&","""  c.restore()
 rep("const x=Y+view.dx+Math.sin(v*18)*v*6,","const x=Y+view.dx+Math.sin(v*18)*v*6+(m.count<=1&&!foeTurn&&m.hp>0?Math.sin(now/28)*.8:0),")
 
 # ---------- texts
+rep("Faiblesse : <b>'+ELEM[foe.weak].name+' ×2</b>","Faiblesse : <b>'+ELEM[foe.weak].name+' ×2,5</b>")
 rep("dégâts ×3':'détruit'","tirs +50 %':'détruit'")
 rep("' PV · '+ELEM[S.aff].name+' ×1,5</p>'","' PV · cellules '+ELEM[S.aff].name.toLowerCase()+' : charge +50 %</p>'")
 rep("'renforce '+ELEM[a.power].name.toLowerCase()","'tirs '+ELEM[a.power].name.toLowerCase()+' +15 %'")
@@ -194,10 +195,10 @@ rep("il colore Pod, et les cellules","il colore Pod et les cellules")
 t=t.replace("+ELEM[cur].name+' ×1,5</b>'","+ELEM[cur].name+' : charge +50 %</b>'").replace("+el.name+' ×1,5</i>'","+el.name+' +50 %</i>'")
 rep("esquive parfois tes attaques (1 chance sur 5)","esquive parfois tes tirs simples (1 chance sur 5), jamais un tir chargé")
 rep("<p><b>Combat</b> · glisse une cellule vers sa voisine pour en aligner 3. Vise la <b>faiblesse</b> de l’ennemi.</p><p><b>Surcharge</b> · les cellules de ton noyau remplissent la jauge. Pleine, Pod déclenche un <b>tir chargé</b> au coup suivant.</p>",
- "<p><b>Combat</b> · aligne 3 cellules ou plus : elles chargent la <b>Puissance</b>.</p><p><b>Tir</b> · appui court : 1 cran. Appui <b>maintenu</b> : toute la jauge, bien plus fort. Le tir prend la couleur la plus présente dans la jauge ; tirer ne coûte pas de coup.</p><p><b>Scan</b> · révèle la <b>faiblesse</b> (dégâts ×2), l’attaque et les PV.</p>")
+ "<p><b>Combat</b> · aligne 3 cellules ou plus : elles chargent la <b>Puissance</b>.</p><p><b>Tir</b> · appui court : 1 cran. Appui <b>maintenu</b> : toute la jauge, bien plus fort. Le tir prend la couleur la plus présente dans la jauge ; tirer ne coûte pas de coup.</p><p><b>Scan</b> · révèle la <b>faiblesse</b> (dégâts ×2,5), l’attaque et les PV.</p>")
 rep("et déclenche un tir de Surcharge quand sa jauge est pleine.","charge sa jauge de Puissance avec les cellules, puis tire au bon moment et esquive les attaques.")
 rep("Chaque alignement fait tirer Pod,","Chaque alignement charge le tir de Pod,")
-rep("Chaque ennemi a une <b>faiblesse</b>, écrite sous l’arène. Vise-la : dégâts ×2 !","Chaque ennemi a une <b>faiblesse</b>. Touche <b>Scan</b> pour la connaître, puis vise-la : dégâts ×2 !")
+rep("Chaque ennemi a une <b>faiblesse</b>, écrite sous l’arène. Vise-la : dégâts ×2 !","Chaque ennemi a une <b>faiblesse</b>. Touche <b>Scan</b> pour la connaître, puis vise-la : dégâts ×2,5 !")
 rep("if(S.tm===2){coach('Cerbère <b>résiste</b> à presque tout…<br>Sa faiblesse : le <b>cryo</b> ! Aligne des cellules cryo.',1);hintMove=findMoveOf(1)||findMove();hintAt=performance.now()}",
  "if(S.tm===1)coach('La <b>Puissance</b> monte !<p><b>TIR</b>, appui court : 1 cran.<br>Appui <b>maintenu</b> : toute la jauge, bien plus fort.</p>',2);if(S.tm===2&&!foe.known)coach('Touche <b>Scan</b> pour découvrir la <b>faiblesse</b> de Cerbère.',4)")
 rep(" if(!S.p)S.tm=0\n"," if(!S.p){S.tm=0;coach('Fais glisser une cellule pour en aligner <b>3</b> :<br>elles chargent la <b>Puissance</b> de Pod.',3)}\n")

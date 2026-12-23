@@ -72,6 +72,24 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
 - Décors : `Decors/` (étages 01 à 03, portes animées pour passer d'une salle à l'autre). Boss : `Boss/Boss 01/`, phases 1 et 2 avec transition ; il devient le boss du pont 3 [GD]. Drake-X (128 px, trop haut pour la scène de 111 px) est mis en réserve pour un pont plus élevé.
 - Nouvelles anims : `defense`, `esquive`, `mort`, `resurrection`, `scan`, `soin`, `victoire`.
 
+- **Tutoriels** [U] : fond sobre d'écran de vieux PC, effet cathodique avec des bandes qui descendent, texte bleu LED, et une animation du robot quand elle aide à comprendre (esquive, défense, tir, scan). Référence : `Maquette tuto cathodique.html`. Plein écran, le jeu n'apparaît plus derrière. Une seule idée par écran, phrases courtes, zone tactile du bouton d'au moins 44 px. Bandes et animation d'allumage coupées si le téléphone demande moins d'animations.
+
+### 0.6 bis Réglages après la revue des étapes 1 et 2 (23/12) — priment sur les nombres plus haut
+- **Le choix du joueur doit décider de l'élément du tir.** Constat : avec 1 point par orbe, un joueur qui vise la faiblesse à chaque coup ne l'obtient comme couleur dominante que dans 35 % des jauges pleines, car les cascades décident à sa place. Nouvelle règle : orbe détruit par l'échange du joueur = **4 points**, orbe détruit par une cascade = **1 point**, cran = **8 points**. Le bonus de couleur du robot s'ajoute.
+- **Viser doit rapporter plus que remplir.** Bonus du tir chargé : 0,05 par cran au-delà du premier (au lieu de 0,1). Faiblesse : **×2,5** (au lieu de ×2).
+- Critères à mesurer : un joueur qui vise finit ses combats au moins 20 % plus vite qu'un joueur au hasard ; un combat normal reste entre 4 et 8 coups en moyenne. Les PV ennemis sont la variable d'ajustement.
+- **Jauge entre les salles** : plafonnée à 3 crans en entrant dans une salle.
+- Validés : base 3 + pont, Cerbère +50 %, allié +15 %, fenêtres d'esquive et de défense, seuils d'appui 250 et 600 ms, rythmes et coups multiples des gardiens, Phase, proportions gardées après un tir simple.
+
+### 0.6 ter Ajouts du 23/12 (priment sur ce qui précède)
+- **Esquive des deux côtés** [U] : glisser à gauche **ou** à droite, au choix du joueur. Même fenêtre, même effet [GD]. À gauche, Pod recule ; à droite, il passe sous l'attaque vers l'avant.
+- **Recharge automatique** [U] : la Puissance remonte très lentement toute seule, une fois l'amélioration achetée. Sans elle, rien ne change. Détails [GD] :
+  - Amélioration **« Dynamo »**, achetée chez le marchand de la borne, permanente, 3 niveaux : 1 cran en 40 s, 30 s, puis 20 s. Prix : 40, 90, 160 crédits. Toujours en stock jusqu'au niveau 3.
+  - **Au plus 1 cran entre deux échanges d'orbes.** Sans cette limite, il suffirait d'attendre pour tuer un ennemi sans jamais jouer. La limite repart à chaque échange.
+  - En pause pendant les menus, les tutoriels, les animations et le tour ennemi, à la borne, et quand l'application est en arrière-plan.
+  - Ces points ne changent pas l'élément : ils suivent les proportions déjà dans la jauge. Jauge vide : couleur du dernier tir.
+  - Visuel : le cran en cours se remplit doucement, avec une légère pulsation. Aucun son.
+
 ### 0.7 Ordre de travail
 1. Combat : grille 6×4, Puissance, TIR court et maintenu, élément dominant, Scan.
 2. Tour ennemi : ESQUIVE et défense.

@@ -23,7 +23,7 @@ La progression (crédits, objets, œufs, escouade, base de données) est sauvega
 ## Règles en bref
 
 - Aligne 3 cellules d'un même élément (Plasma, Cryo, Ion, Bio) sur la grille 6×4 : elles chargent la jauge **Puissance** (7 crans). Les cellules de l'élément du noyau équipé chargent 50 % plus vite.
-- **TIR** : appui court = 1 cran ; appui maintenu 0,6 s = toute la jauge, bien plus fort. Le tir prend l'élément le plus présent dans la jauge (×2 sur la faiblesse) et ne coûte pas de coup.
+- **TIR** : appui court = 1 cran ; appui maintenu 0,6 s = toute la jauge, bien plus fort. Le tir prend l'élément le plus présent dans la jauge (×2,5 sur la faiblesse) et ne coûte pas de coup.
 - **Scan** : révèle la faiblesse, l'attaque et les PV d'un ennemi. Gratuit, une fois par ennemi.
 - **Attaque ennemie** : quand le cadre touche le bouton, glisse à gauche pour esquiver (0 dégât, +1 cran) ou appuie pour te défendre (dégâts ÷ 2). Un seul essai par coup. Le menu « ? » permet d'allonger ces temps.
 - Pirate un ennemi affaibli en lui lançant une puce.

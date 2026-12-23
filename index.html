@@ -813,17 +813,17 @@ function float(x,y,text,color,big){floaters.push({x,y,text,color,big,t0:performa
 function bumpStars(){const s=$('stars');s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump')}
 
 /* ---------- turn logic ---------- */
-const PW_NOTCH=3,PW_N=7,PW_MAX=PW_NOTCH*PW_N,HOLD=600,TAP=250
+const PW_NOTCH=8,PW_SWAP=4,PW_FALL=1,WEAK_K=2.5,CHARGE_K=.05,PW_N=7,PW_MAX=PW_NOTCH*PW_N,HOLD=600,TAP=250
 const shotBase=()=>3+Math.max(1,S.p)
 const pwOf=()=>S.pw??={pts:0,by:[0,0,0,0],last:S.aff??1}
 const notches=()=>Math.floor(pwOf().pts/PW_NOTCH+1e-6)
 function pwPt(){const b=$('pw').getBoundingClientRect();return[b.left+b.width/2,b.top+b.height*.7]}
 // `by` mirrors what is in the gauge: its sum never exceeds the gauge, older cells give way to new ones
 function fitPow(){const w=pwOf(),s=w.by.reduce((a,b)=>a+b);if(s>w.pts&&s>0)w.by=w.by.map(v=>v*w.pts/s)}
-function addPow(e,n){const w=pwOf(),g=n*(S.aff===e?1.5:1);w.by[e]+=g;w.pts=Math.min(PW_MAX,w.pts+g);fitPow()}
+function addPow(e,n,raw){const w=pwOf(),g=n*(!raw&&S.aff===e?1.5:1);w.by[e]+=g;w.pts=Math.min(PW_MAX,w.pts+g);fitPow()}
 function domElem(){const w=pwOf(),m=Math.max(...w.by);return m<=0||w.by[w.last]>=m-1e-6?w.last:w.by.indexOf(m)}
 function shotDmg(n,e){const weak=e===foe.weak
- let d=n*shotBase()*(1+.1*(n-1))*(weak?2:1)*(1+.15*allyBonus(e))*(wolfUp()?1.5:1)
+ let d=n*shotBase()*(1+CHARGE_K*(n-1))*(weak?WEAK_K:1)*(1+.15*allyBonus(e))*(wolfUp()?1.5:1)
  if(!weak)d*=foe.ab==='resist'?.25:foe.ab==='shield'?.5:1
  return Math.max(1,Math.round(d))}
 let wantShot=null
@@ -895,7 +895,7 @@ async function resolve(swap){
    if(i++%2===0)flyer(p,pwPt(),ELEM[o.t].fx,i*12,320)
    tween(o,{sc:1.25},70).then(()=>tween(o,{sc:0,a:0},150,E.in))}
   if(combo===1&&swap)pwOf().last=grid[runs[0].cells[0][0]][runs[0].cells[0][1]].t
-  for(let t=0;t<4;t++)if(count[t])addPow(t,count[t]);hud()
+  for(let t=0;t<4;t++)if(count[t])addPow(t,count[t]*(combo===1&&swap?PW_SWAP:PW_FALL));hud()
   tone(380*1.12**Math.min(combo,8),.12);buzz(12)
   if(combo>1)float(LW/2,52,'Combo ×'+combo,'#ffd970',1);if(combo>=3)view.shake=performance.now()+220
   for(const[k,v]of make){const r=k/NC|0,c=k%NC,o=grid[r][c];o.t=v.t;o.sp=v.sp;o.sc=.6;tween(o,{sc:1},260,E.back)
@@ -947,7 +947,7 @@ async function endTurn(tick){
  if(!findMove())await reshuffle()
  save();busy=false;hud();armHint();flushShot();if(busy)return
  if(!S.p&&tick){S.tm=(S.tm||0)+1;if(S.tm===1)coach('La <b>Puissance</b> monte !<p><b>TIR</b>, appui court : 1 cran.<br>Appui <b>maintenu</b> : toute la jauge, bien plus fort.</p>',2);if(S.tm===2&&!foe.known)coach('Touche <b>Scan</b> pour découvrir la <b>faiblesse</b> de Cerbère.',4)}
- if(S.p&&tick)tip('weak','Chaque ennemi a une <b>faiblesse</b>. Touche <b>Scan</b> pour la connaître, puis vise-la : dégâts ×2 !')||(G.potion>0&&S.hp<S.max*.5&&tip('potion','PV bas ! Ouvre la <b>soute</b> en haut à droite<br>pour un kit de réparation&nbsp;: +40 '+img(HEART_URL,13)+' PV.'))
+ if(S.p&&tick)tip('weak','Chaque ennemi a une <b>faiblesse</b>. Touche <b>Scan</b> pour la connaître, puis vise-la : dégâts ×2,5 !')||(G.potion>0&&S.hp<S.max*.5&&tip('potion','PV bas ! Ouvre la <b>soute</b> en haut à droite<br>pour un kit de réparation&nbsp;: +40 '+img(HEART_URL,13)+' PV.'))
 }
 // ms from the start of the telegraph to the impact; negative = feint
 const RHY={'Siphon':1000,'Holospectre':1250,'Arachnodrone':900,'Sporoïde':1150,'Conteneur vorace':1350,'Colosse blindé':1600,'Rat cyborg':750,'Nanovase':1200,'Crabe cryo':1100,'IA corrompue':950,'Plasmoïde':850,'Datacube':1050,'Cerbère':1200}
@@ -1002,7 +1002,7 @@ async function foeCombo(){
  const seq=rhythm(foe),hits=seq.filter(d=>d>0).length;let taken=0
  for(const ms of seq){
   const ok=await strike(ms);if(ms<0)continue
-  if(ok==='dodge'){addPow(domElem(),PW_NOTCH/(S.aff===domElem()?1.5:1));float(slimX()+4,GY-76,'+1 cran','#5ff3ff')}
+  if(ok==='dodge'){addPow(domElem(),PW_NOTCH,1);float(slimX()+4,GY-76,'+1 cran','#5ff3ff')}
   else{
    const dmg=Math.max(1,Math.round(foe.atk*SHARE[hits]*(ok?.5:1)));taken+=dmg
    view.shake=performance.now()+280;tone(90,.3,'square',.08);buzz(60)
@@ -1103,7 +1103,7 @@ async function enterRoom(){
  foe={...m,life:Math.round(m.life*k.life*g*(S.p?LIFE_K:1)),atk:Math.round(m.atk*k.atk*(guard?1.1:1)*(S.p?1.3:1)),count:m.every,guard};foe.hp=foe.life;S.met.push(foe.name)
  save()
  scene.animate([{opacity:0},{opacity:1}],{duration:380})
- wantShot=null;foe.known=dex.includes(foe.name)?1:0
+ wantShot=null;{const w=pwOf();w.pts=Math.min(w.pts,3*PW_NOTCH);fitPow()}foe.known=dex.includes(foe.name)?1:0
  ball=null;Object.assign(view,{sc:.2,a:0,dx:30,dy:0})
  busy=true;hud()
  banner(S.p?(guard?'Gardien du pont '+S.p:'Pont '+S.p+' · salle '+(S.r+1)):'Sas d’arrimage')
@@ -1247,7 +1247,7 @@ function panel(title,body,buttons,pic,dismiss,cls='frame'){
  })
 }
 function info(title,body,pic){if(!busy&&!$('modal').open)panel(title,body,[['Fermer']],pic,true,'parch')}
-$('help').onclick=async()=>{if(busy||$('modal').open)return;const c=await panel('Station Ascension','<p><b>Combat</b> · aligne 3 cellules ou plus : elles chargent la <b>Puissance</b>.</p><p><b>Tir</b> · appui court : 1 cran. Appui <b>maintenu</b> : toute la jauge, bien plus fort. Le tir prend la couleur la plus présente dans la jauge ; tirer ne coûte pas de coup.</p><p><b>Scan</b> · révèle la <b>faiblesse</b> (dégâts ×2), l’attaque et les PV.</p><p><b>Attaque ennemie</b> · quand le cadre touche le bouton, <b>glisse à gauche</b> pour esquiver (0 dégât, +1 cran) ou <b>appuie</b> pour te défendre (dégâts ÷ 2). Un essai par coup.</p><p><b>Piratage</b> · affaiblis-le sans le mettre hors service, puis lance une <b>puce</b>.</p><p><b>Ponts</b> · 3 salles puis un gardien. Plus haut : plus fort, plus de butin. Aucune réparation gratuite.</p><p><b>Borne de recharge</b> · une cellule d’énergie : réparation, marchand, incubateur à œufs.</p><p>Le <b>réparateur</b> répare l’escouade, la <b>soute</b> double le butin (mais si elle est détruite, tu perds tout). Pod garde <b>3 unités</b> au plus. Une unité à 0 PV est détruite pour de bon, Cerbère aussi. La <b>soute</b> en combat contient kits et nano-gels.</p><p>Si Pod est hors service, il redémarre en bas ; son escouade l’attend là où il est tombé.</p>',[['Fermer'],['Nouvelle partie'],['Temps d’esquive : '+(G.slow?'long':'normal')]],null,true,'parch')
+$('help').onclick=async()=>{if(busy||$('modal').open)return;const c=await panel('Station Ascension','<p><b>Combat</b> · aligne 3 cellules ou plus : elles chargent la <b>Puissance</b>.</p><p><b>Tir</b> · appui court : 1 cran. Appui <b>maintenu</b> : toute la jauge, bien plus fort. Le tir prend la couleur la plus présente dans la jauge ; tirer ne coûte pas de coup.</p><p><b>Scan</b> · révèle la <b>faiblesse</b> (dégâts ×2,5), l’attaque et les PV.</p><p><b>Attaque ennemie</b> · quand le cadre touche le bouton, <b>glisse à gauche</b> pour esquiver (0 dégât, +1 cran) ou <b>appuie</b> pour te défendre (dégâts ÷ 2). Un essai par coup.</p><p><b>Piratage</b> · affaiblis-le sans le mettre hors service, puis lance une <b>puce</b>.</p><p><b>Ponts</b> · 3 salles puis un gardien. Plus haut : plus fort, plus de butin. Aucune réparation gratuite.</p><p><b>Borne de recharge</b> · une cellule d’énergie : réparation, marchand, incubateur à œufs.</p><p>Le <b>réparateur</b> répare l’escouade, la <b>soute</b> double le butin (mais si elle est détruite, tu perds tout). Pod garde <b>3 unités</b> au plus. Une unité à 0 PV est détruite pour de bon, Cerbère aussi. La <b>soute</b> en combat contient kits et nano-gels.</p><p>Si Pod est hors service, il redémarre en bas ; son escouade l’attend là où il est tombé.</p>',[['Fermer'],['Nouvelle partie'],['Temps d’esquive : '+(G.slow?'long':'normal')]],null,true,'parch')
  if(c===2){G.slow=G.slow?0:1;save();return $('help').onclick()}
  if(c===1&&await panel('Nouvelle partie ?','Ta progression, tes crédits, ton escouade et ta base de données seront <b>effacés</b>. Le tutoriel recommencera.',[['Tout effacer'],['Annuler']],null,true,'parch')===0){save=()=>{};['podland-save','podland-inv','podland-dex'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}}
 $('team').onclick=()=>{info('Escouade de Pod',(G.garou?'<p>'+img(wolfPic.toDataURL(),28)+' <b>Cerbère</b> · '+(S.gh>0?S.gh+' / '+S.gm+' PV · tirs +50 %':'détruit')+'</p>':'')+'<p>'+img(slimPreview(S.aff).toDataURL(),28)+' <b>Pod</b> · '+S.hp+' / '+S.max+' PV · cellules '+ELEM[S.aff].name.toLowerCase()+' : charge +50 %</p>'+S.allies.map(a=>{const r=roleOf(a.name);return '<p>'+img(picUrl(a.name),24)+' <b>'+a.name+'</b> · '+a.hp+'/'+a.max+' PV · '+(r==='healer'?'réparateur':r==='bag'?'soute':'tirs '+ELEM[a.power].name.toLowerCase()+' +15 %')+'</p>'}).join('')+(G.stranded.length?'<p>⚑ En attente : '+G.stranded.map(s=>s.allies.map(a=>a.name).join(', ')+' (pont '+s.p+')').join(' · ')+'</p>':''))}
@@ -1260,7 +1260,7 @@ function bestiary(dismiss){
 }
 $('book').onclick=()=>{if(S.camp)return leaveCamp();if(!busy)bestiary(true)}
 $('weak').onclick=()=>S.camp?openNest():$('tip').onclick()
-$('tip').onclick=()=>{if(!foe||S.camp)return;if(!foe.known)return info(foe.name,'<p>Données inconnues.</p><p>Lance un <b>Scan</b> : il révèle sa faiblesse, son attaque et ses PV. C’est gratuit, une fois par ennemi.</p>',foe.pic);info(foe.name,(foe.guard?'<p><b>♛ Gardien du pont</b></p>':'')+'<p>'+foe.hp+' / '+foe.life+' PV · frappe '+foe.atk+' tous les '+foe.every+' coups</p><p>Faiblesse : <b>'+ELEM[foe.weak].name+' ×2</b></p><p>'+AB[foe.ab]+'</p><p>Piraté : '+(foe.role?ROLE[foe.role]:'+15 % aux tirs '+ELEM[foe.power].name.toLowerCase())+'</p>',foe.pic)}
+$('tip').onclick=()=>{if(!foe||S.camp)return;if(!foe.known)return info(foe.name,'<p>Données inconnues.</p><p>Lance un <b>Scan</b> : il révèle sa faiblesse, son attaque et ses PV. C’est gratuit, une fois par ennemi.</p>',foe.pic);info(foe.name,(foe.guard?'<p><b>♛ Gardien du pont</b></p>':'')+'<p>'+foe.hp+' / '+foe.life+' PV · frappe '+foe.atk+' tous les '+foe.every+' coups</p><p>Faiblesse : <b>'+ELEM[foe.weak].name+' ×2,5</b></p><p>'+AB[foe.ab]+'</p><p>Piraté : '+(foe.role?ROLE[foe.role]:'+15 % aux tirs '+ELEM[foe.power].name.toLowerCase())+'</p>',foe.pic)}
 
 /* ---------- campfire (scene) ---------- */
 const MERCHANTS=[
