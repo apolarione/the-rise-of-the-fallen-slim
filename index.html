@@ -164,7 +164,7 @@ body{background:#a39b92}body:before{display:none}#arena,#status{display:none!imp
 @media(max-height:800px){#coach .scene{width:128px;height:116px}#coach canvas{width:128px;height:128px;margin-top:-8px}#coachbg,#coach{gap:14px}}
 @media(max-height:600px){#coach .scene{width:64px;height:58px}#coach canvas{width:64px;height:64px;margin-top:-4px}#coachbg,#coach{gap:8px}#coach .row{gap:4px}#coachbg{padding:10px 16px}#coachbg button.ok{padding:12px 28px}}
 @media(max-height:600px) and (orientation:landscape){#coach{width:min(100%,700px);flex-flow:row wrap;justify-content:center;gap:8px 24px}#coach h1,#coach>p{width:100%}#coach .row{width:calc(50% - 12px)}}
-#coach h1 span{font-size:20px;line-height:1.5}img.orbe{image-rendering:pixelated;vertical-align:middle}#coach .o4{display:grid;grid-template-columns:auto auto;gap:20px 28px;text-align:left}#coach .o4>div,#coach .spl>div{display:flex;align-items:center;gap:12px}
+#coach h1 span{font-size:20px;line-height:1.5}.sr{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;margin:0}img.orbe{image-rendering:pixelated;vertical-align:middle}#coach .o4{display:grid;grid-template-columns:auto auto;gap:20px 28px;text-align:left}#coach .o4>div,#coach .spl>div{display:flex;align-items:center;gap:12px}
 #coach .spl{display:flex;flex-direction:column;gap:6px;text-align:left;line-height:1.25}#coach .spl>div{padding:3px 8px 3px 3px;border:2px solid #0000}#coach .spl>.on{border-color:#4db8ff;background:#0a2a48}#coach .spl img{flex:none}
 #coach canvas.sp3{width:280px;height:224px;margin:0;flex:none}@media(max-height:760px){#coach canvas.sp3{width:140px;height:112px}}@media(max-height:600px){#coach .o4{gap:8px 28px}#coach .spl{gap:0}#coach .spl img{height:25px!important}}
 #coach canvas.orbs{width:232px;height:128px;margin:0;flex:none}@media(min-width:388px) and (min-height:700px){#coach canvas.orbs{width:348px;height:192px}}
@@ -217,7 +217,7 @@ dialog.title{background:none;border:0;box-shadow:none;color:#fff4de;overflow:vis
   <footer><button id="team"></button><button id="capture"></button><button id="weak"></button><button id="book"></button></footer></section></div>
 </div>
 <canvas id="ui" aria-hidden="true"></canvas>
-<div id="ov"><button id="oVie" aria-label="Vie de Pod et soute"></button><button id="oGear" aria-label="Réglages"></button><button id="oFoe" aria-label="Infos de l’ennemi"></button><button id="scan" aria-label="Scan"></button><button id="block" aria-label="Bloquer"></button><button id="fire" aria-label="Tir"></button><button id="oShip" aria-label="Pod"></button><button id="oHack" aria-label="Pirater"></button></div>
+<div id="ov"><button id="oVie" aria-label="Vie de Pod et soute"></button><button id="oGear" aria-label="Réglages"></button><button id="oFoe" aria-label="Infos de l’ennemi"></button><button id="scan" aria-label="Scan"></button><button id="block" aria-label="Bloquer"></button><button id="fire" aria-label="Tir"></button><button id="oShip" aria-label="Pod"></button><button id="oHack" aria-label="Pirater"></button><button id="oMis" aria-label="Missions"></button></div>
 <div id="sov"></div>
 <canvas id="fx"></canvas>
 <dialog id="modal"></dialog>
@@ -555,7 +555,7 @@ function findRuns(){
 let LW=216,AK=1,W0=216,H0=384,OX=0,OY=0,uiBack=null
 const SY=37,ui=$('ui');let ux=ui.getContext('2d')
 const skies={k:'',c:null}
-const RACK=[['oVie',0,0,107,37],['oGear',179,344,37,40],['oFoe',109,0,107,52],['scan',156,154,42,28],['block',4,306,64,38],['fire',70,306,140,38],['oShip',8,344,66,40],['oHack',75,344,62,40]]
+const RACK=[['oVie',0,0,107,37],['oGear',179,344,37,40],['oFoe',109,0,107,52],['scan',156,154,42,28],['block',4,306,64,38],['fire',70,306,140,38],['oShip',8,344,66,40],['oHack',75,344,62,40],['oMis',139,344,38,40]]
 const scene=$('scene'),sx=scene.getContext('2d'),fx=$('fx'),fxx=fx.getContext('2d')
 const wolfUp=()=>G.garou&&S.gh>0,slimX=()=>wolfUp()||FOE_TEST&&S&&S.allies.length?90:49,garouX=()=>31,foeX=()=>168+(deck.to!==null&&deck.k?Math.round((deck.to-deckLeft())*deck.k):0),GY=99
 function arenaPt(x,y){const r=ui.getBoundingClientRect();return[r.left+(OX+x)*AK,r.top+(OY+SY+y)*AK]}
@@ -705,7 +705,7 @@ async function bossPhase2(){
   let stop=0;const f=()=>{stop=1};addEventListener('pointerdown',f,true)
   const t0=performance.now();while(!stop&&performance.now()-t0<B_TR_T){while(cue.length&&performance.now()-t0>=cue[0][0])cue.shift()[1]();await wait(40)}
   removeEventListener('pointerdown',f,true)}
- bossStage(2);foe.hp=Math.max(foe.hp,Math.ceil(foe.life*BOSS_MIN));foe.count=foe.every;foe.known=0;view.scan=-1e5;view.bs=null;view.dx=view.dy=0;bossWave();save();hud();await wait(RM.matches?300:650);banner('Phase 2');tone(110,.5,'sawtooth',.07);await wait(500)}
+ missionBoss(0);bossStage(2);foe.hp=Math.max(foe.hp,Math.ceil(foe.life*BOSS_MIN));foe.count=foe.every;foe.known=0;view.scan=-1e5;view.bs=null;view.dx=view.dy=0;bossWave();save();hud();await wait(RM.matches?300:650);banner('Phase 2');tone(110,.5,'sawtooth',.07);await wait(500)}
 function drawArena(now){
  const c=ux;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=false
  uiBack??=backdrop();if(uiBack)c.drawImage(uiBack,0,0);else{c.fillStyle='#a39b92';c.fillRect(0,0,W0,H0)}
@@ -760,7 +760,7 @@ function drawArena(now){
  c.globalAlpha=1
  if(view.ban&&now-view.ban.t0>=1700)view.ban=null
  if(view.ban){const u=(now-view.ban.t0)/1700,s=view.ban.t.toUpperCase(),px=glyphs(s,'#fff4de',18,'#2d2623').tw>205?9:18,dx=u<.12?-Math.round((1-u/.12)*24):u>.85?Math.round((u-.85)/.15*24):0;const bh=px===18?22:14;c.globalAlpha=u<.12||u>.85?.5:.92;c.fillStyle='#2d2623';c.fillRect(-OX,31,W0,bh);c.fillStyle='#09cee9';c.fillRect(-OX,31+bh,W0,1);c.globalAlpha=u<.12||u>.85?.6:1;txt(s,108+dx,33,'#fff4de',px,.5,'#2d2623');c.globalAlpha=1}
- drawModCard(c,now)
+ drawModCard(c,now);drawToast(now)
  c.restore();c.save();c.translate(OX,OY);drawHud(now);c.restore()
 }
 // face in the enemy frame: drawn portrait, else the front of its own sprite
@@ -830,7 +830,7 @@ function drawSC(now){const c=ux;SC.roll?.tick(now)
  const sky=SC.sky||'fond-metal',k=sky+(SC.scene?1:0);if(skies.k!==k){skies.c=backdrop(SC.scene||0,sky);skies.k=skies.c?k:''}
  if(skies.c)c.drawImage(skies.c,0,0);else{c.fillStyle='#a39b92';c.fillRect(0,0,W0,H0)}
  c.save();c.translate(OX,OY);SC.draw(now);c.restore()}
-const gearBtn=()=>({id:'kGear',r:[179,342,37,42],l:'Réglages',f:()=>$('oGear').onclick()}),shipBtn=f=>({id:'kShip',r:[4,342,68,42],l:'Pod',f})
+const gearBtn=()=>({id:'kGear',r:[179,342,37,42],l:'Réglages',f:()=>$('oGear').onclick()}),shipBtn=f=>({id:'kShip',r:[4,342,68,42],l:'Pod',f}),misBtn=()=>({id:'kMis',r:[139,344,38,40],l:'Missions',f:()=>{if(idleUi())openMissions()}})
 const drawGear=()=>blit(UI(held('kGear')?'reglages-appui':'reglages'),lx(184,17),350)
 
 /* ---------- Skin screen ---------- */
@@ -849,7 +849,7 @@ function openSkin(pick){return new Promise(res=>{if(SC?.n==='skin')return res();
  const roll=new Roll({n:()=>SKINS.length,step:30,at:SKINS.findIndex(s=>s.k===G.skin),hit(y){const k=Math.round(this.pos)+Math.round((y-250)/30);return Math.abs(y-250)<46&&k>=0&&k<SKINS.length?k:null},name:i=>'Skin '+skinName(SKINS[i])+(skinOpen(SKINS[i])?'':'. Verrouillé : niveau '+SKINS[i].lv),
   settle(i){const s=SKINS[i];if(skinOpen(s)){if(G.skin!==s.k){G.skin=s.k;save();tone(700,.08)}}else tone(220,.1,'square',.04)}})
  pushSC({n:'skin',roll,area:[43,60,130,245],draw:drawSkin,back:closeSkin,res:()=>{busy=was;tone(540);save();if(S)hud();res()},
-  b:[{id:'kUp',r:[4,222,38,31],l:'Skin précédent',f:()=>roll.move(-1)},{id:'kDown',r:[4,253,38,31],l:'Skin suivant',f:()=>roll.move(1)},shipBtn(closeSkin),gearBtn()]})})}
+  b:[{id:'kUp',r:[4,222,38,31],l:'Skin précédent',f:()=>roll.move(-1)},{id:'kDown',r:[4,253,38,31],l:'Skin suivant',f:()=>roll.move(1)},shipBtn(closeSkin),{...misBtn(),r:[144,344,34,40],f:()=>{SC.roll.finish();openMissions()}},gearBtn()]})})}
 function closeSkin(){if(SC?.n!=='skin'||$('modal').open)return;SC.roll.finish();popSC()}
 function drawSkin(now){
  const c=ux,ink='#2d2623',K=n=>SP['skin/'+n],R=SC.roll,pick=SC.pick,s=pick?skinBy(pick[R.i]):SKINS[R.i],ok=pick||skinOpen(s),n=SKINS.length,ay=pick?pickY(R.i,R.i)+9:244
@@ -862,7 +862,7 @@ function drawSkin(now){
   for(let k=m-2;k<=m+2;k++){if(k<0||k>=n)continue;const q=SKINS[k],y=30*(k-R.pos);if(k===m)blit(skinLine(q.k,skinOpen(q)?'-choisi':'-bloque',k),43,235+y);else blit(skinLine(q.k,'',k),54,237+y)}})
  blit(SP['vei/rail-skin'],lx(189,5),203);thumb(SP['vei/curseur-skin'],lx(189,5),203+76*Math.max(0,Math.min(1,R.pos/(n-1))),24)
  s.d.forEach((l,i)=>txt(l,108,307+12*i,ink,9,.5))
- blit(UI('onglet-pod'),lx(10,54),350);blit(UI('onglet-apparence-actif'),lx(66,78),348);blit(UI('onglet-verrouille'),lx(146,32),350);drawGear()}
+ blit(UI('onglet-pod'),lx(10,54),350);blit(UI('onglet-apparence-actif'),lx(66,78),348);blit(misTab(),lx(146,32),350);drawGear()}
 
 /* ---------- title ---------- */
 // the title picture alone: 14 images in a loop, fixed picture when motion is reduced
@@ -891,8 +891,8 @@ function sleepScene(now){
 function purse(){blit(V('entete-ressources'),111,4);const D=tinted(UI('chiffres-vie-bleu-planche-10'),'#fff4de'),put=(v,n,x)=>{const s=String(v);if(s.length>n)txt(s,x+12*n-1,25,'#fff4de',9,1);else[...s.padStart(n,'0')].forEach((d,i)=>strip(D,+d,10,x+12*i,24))};put(G.stars,2,126);put(G.gold,3,175)}
 function cloud(now){headPod();purse();sleepScene(now);blit(V('ecran-cathodique'),0,154);const c=ux;c.fillStyle='#2d2623';c.fillRect(-OX,342,W0,1)
  if(!RM.matches){c.save();c.beginPath();c.rect(6,159,204,178);c.clip();for(let k=-1;k<3;k++)blit(V('bande-cathodique'),6,159+95*k+(now/28)%95);c.restore()}
- blit(UI('onglet-pod'),lx(15,54),350);blit(UI('onglet-pirater-grise'),lx(78,54),350);blit(UI('onglet-verrouille'),lx(142,32),350);drawGear()}
-const cloudSC=o=>pushSC({scene:1,...o,b:[...(o.b||[]),shipBtn(()=>$('oShip').onclick()),gearBtn()]})
+ blit(UI('onglet-pod'),lx(15,54),350);blit(UI('onglet-pirater-grise'),lx(78,54),350);blit(misTab(),lx(142,32),350);drawGear()}
+const cloudSC=o=>pushSC({scene:1,...o,b:[...(o.b||[]),shipBtn(()=>$('oShip').onclick()),misBtn(),gearBtn()]})
 const planReady=()=>G.incub.some(e=>e.until<=Date.now())
 const VMENU=[['equipe','Équipe',()=>openTeam(),()=>'Tes unités, leurs PV et leur rôle.'],['marchand','Marchand',()=>openCall(),()=>'Appelle un marchand par radio.'],['imprimante-3d','Imprimante 3D',()=>openPrinter(),()=>planReady()?'Une impression est terminée !':'Imprime une unité à partir d’un plan.'],['reveil','Réveil',()=>wake(),()=>G.incub.length<2&&(G.egg||G.rare)?'Un plan attend d’être imprimé.':'Réveille Pod et monte au pont '+(S.p+1)+'.']]
 let campRes=null
@@ -1029,7 +1029,7 @@ function drawHud(now){
   if(!n&&!(tp>=0&&tp<4))blit(BT('tir-grise'),fx0,314);else if(pr>.2)strip(BT('tir-charge-planche-9'),Math.min(8,Math.floor(pr*9)),9,fx0,314);else if(tp>=0&&tp<4)strip(BT('tir-appui-planche-4'),Math.floor(tp),4,fx0,314);else blit(BT('tir'),fx0,314)}
  blit(BT(foeTurn?guard?'bloquer-appui':'bloquer':'bloquer-grise'),lx(14,52),315)
  // tabs
- blit(UI('onglet-pod'),lx(15,54),350);const hk=f&&!f.boss&&S.p&&G.stars>0&&f.hp>0;blit(UI(hk?'onglet-pirater':'onglet-pirater-grise'),lx(78,54),350);blit(UI('onglet-verrouille'),lx(142,32),350);blit(UI($('oGear').matches(':active')?'reglages-appui':'reglages'),lx(184,17),350)
+ blit(UI('onglet-pod'),lx(15,54),350);const hk=f&&!f.boss&&S.p&&G.stars>0&&f.hp>0;blit(UI(hk?'onglet-pirater':'onglet-pirater-grise'),lx(78,54),350);blit(misTab(),lx(142,32),350);blit(UI($('oGear').matches(':active')?'reglages-appui':'reglages'),lx(184,17),350)
  if(f&&S.p){const s=Math.round(chance()*100)+'%',x=lx(105,0);txt(s,x-5,367,ink,9,1);blit(UI('icone-pirater'),x+1,367);txt(G.stars,x+10,367,ink)}
  // element shown by the tutorial
  if(view.hl&&now<view.hl.t1){const B={scan:[162,155,29,26],fire:[75,311,127,32],hack:[75,347,60,19]}[view.hl.k];if(B&&Math.floor(now/260)%2){B[0]=lx(B[0],B[2]);c.fillStyle='#ff9a3c';for(const[a,b,q,z]of[[0,0,B[2],2],[0,B[3]-2,B[2],2],[0,0,2,B[3]],[B[2]-2,0,2,B[3]]])c.fillRect(B[0]+a,B[1]+b,q,z)}}
@@ -1227,7 +1227,7 @@ const cv=src=>{const c=document.createElement('canvas');c.width=src.width;c.heig
 const fire=$('fire')
 const ABN={none:'',resist:'Blindage',drain:'Siphon',fade:'Camouflage',regen:'Spores',shield:'Bouclier',quick:'Rapide',poison:'Corrosion',web:'Filet',blink:'Phase',scramble:'Glitch',greedy:'Vol de puce',heavy:'Colosse',rage:'Surchauffe',curse:'Virus'}
 function ctlHud(camp){
- $('scan').hidden=camp||!foe||!!foe.known||foeTurn;$('scan').disabled=busy;$('oFoe').hidden=camp;$('oHack').disabled=camp||!S.p
+ $('scan').hidden=camp||!foe||!!foe.known||foeTurn;$('scan').disabled=busy;$('oFoe').hidden=camp;$('oHack').disabled=camp||!S.p;$('oMis').disabled=!S.p;$('oMis').setAttribute('aria-label',S.p?'Missions'+(G.miss.dot?', une mission finie':''):'Verrouillé')
  fire.setAttribute('aria-label',foeTurn?'Esquive : toucher ou glisser':'Tir, '+notches()+' crans')
 }
 const QM='...11111.../..1111111../.111...111./.11.....11./........11./.......11../......11.../.....11..../.....11..../.........../.....11..../.....11....'
@@ -1264,6 +1264,57 @@ const ARROW=sprite('...1.../..111../.11111./1111111/..111../..111../..111..',[''
 function float(x,y,text,color,big){floaters.push({x,y,text,color,big,t0:performance.now()})}
 function bumpStars(){const s=$('stars');s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump')}
 
+/* ---------- missions ---------- */
+// t text, n goal, c credits. The main one belongs to the ascension (S.boss1: 1 done, -1 missed), the others to the player (G.miss)
+const BOSS_MIS={t:'Détruis le Boss 01 avant son réveil.',c:60}
+const MIS={
+ intact:{t:'Finis un combat sans perdre de PV.',n:1,c:20},
+ contre:{t:'Réussis 3 contre-attaques.',n:3,c:20},
+ sept:{t:'Tir chargé à 7 crans sur la faiblesse.',n:1,c:15},
+ special:{t:'Déclenche 3 orbes spéciaux.',n:3,c:15},
+ pirate:{t:'Pirate 2 unités.',n:2,c:25},
+ pont:{t:'Finis un pont sans te mettre en veille.',n:1,c:30},
+ instable:{t:'Détruis 2 orbes instables à temps.',n:2,c:20}}
+function missFill(){const l=G.miss.l,out=G.miss.last;while(l.length<2){const free=Object.keys(MIS).filter(k=>k!==out&&!l.some(m=>m.k===k));l.push({k:free[rnd(free.length)],n:0})}}
+function missInit(){const l=(G.miss?.l||[]).filter((m,i,a)=>MIS[m?.k]&&m.n>=0&&m.n<MIS[m.k].n&&a.findIndex(q=>q.k===m.k)===i).slice(0,2);G.miss={dot:0,...G.miss,l};missFill()}
+missInit()
+const toasts=[]
+function missPay(text,c){G.gold+=c;G.miss.dot=1;toasts.push({text,c,t0:0});tone(660,.12,'triangle',.09);tone(880,.12,'triangle',.09,.1);tone(1320,.25,'triangle',.09,.2);buzz([20,30,20]);save();hud()}
+function mission(k,n=1){if(!S?.p)return;const m=G.miss.l.find(m=>m.k===k);if(!m)return
+ m.n+=n;if(m.n<MIS[k].n){save();return}
+ // the next one takes the same line of the list
+ const i=G.miss.l.indexOf(m);G.miss.last=k;G.miss.l.splice(i,1);missFill();if(!i)G.miss.l.reverse();missPay(MIS[k].t,MIS[k].c)}
+function missionBoss(ok){if(S.boss1)return;S.boss1=ok?1:-1;if(ok)missPay(BOSS_MIS.t,BOSS_MIS.c);else save()}
+// a hit on Pod is remembered for the room, also after a reload
+const hurt=()=>{S.hurt=S.p+'.'+S.r}
+const fightDone=()=>{if(S.hurt!==S.p+'.'+S.r)mission('intact')}
+function drawToast(now){const d=toasts[0];if(!d||$('modal').open)return
+ if(!d.t0)d.t0=now;const u=(now-d.t0)/3200;if(u>=1){toasts.shift();return}
+ const c=ux,out=u<.04||u>.96;c.globalAlpha=out?.5:.95;c.fillStyle='#2d2623';c.fillRect(-OX,80,W0,31);c.fillStyle='#09cee9';c.fillRect(-OX,80,W0,1);c.globalAlpha=out?.6:1
+ const s='MISSION FINIE',w=glyphs(s,'#86ffff',9).tw,q=glyphs('+'+d.c,'#fff4de',9).tw,x=108-Math.round((14+w+10+q+14)/2);blit(SP['mod/case-cochee'],x,85);txt(s,x+14,86,'#86ffff');txt('+'+d.c,x+24+w,86,'#fff4de');blit(V('carte-credit-petite'),x+26+w+q,85);txt(d.text,108,99,'#fff4de',9,.5);c.globalAlpha=1}
+const misTab=()=>!S?.p?UI('onglet-verrouille'):SP['mod/onglet-missions'+(SC?.n==='missions'?'-actif':G.miss.dot?'-fini':'')]
+function wrap(s,w){const L=[''];for(const m of s.split(' ')){const q=(L[L.length-1]+' '+m).trim();if(glyphs(q,'#fff4de',9).tw>w)L.push(m);else L[L.length-1]=q}return L}
+function openMissions(){
+ if($('modal').open||!S?.p)return;if(SC?.n==='missions')return closeMissions();if(SC?.pick)return
+ const was=busy;busy=true;tone(540);G.miss.dot=0;save()
+ pushSC({n:'missions',back:closeMissions,res:()=>{busy=was;hud()},draw:drawMissions,
+  b:[{id:'kBack',r:[38,300,140,32],l:'Retour',f:closeMissions},shipBtn(()=>{closeMissions();$('oShip').onclick()}),{id:'kMis',r:[139,344,38,40],l:'Missions',f:closeMissions},gearBtn()]})
+ $('sov').insertAdjacentHTML('afterbegin','<p class="sr">'+missRows().map(m=>m.t+' '+(m.s||m.n+' sur '+m.of)+', '+m.c+' crédits.').join(' ')+'</p>')}
+function closeMissions(){if(SC?.n!=='missions'||$('modal').open)return;tone(540);popSC()}
+const missRows=()=>[{...BOSS_MIS,main:1,n:S.boss1===1?1:0,of:1,s:S.boss1===1?'Réussie':S.boss1===-1?'Ratée':S.p>3?'Passée':''},...G.miss.l.map(m=>({...MIS[m.k],n:m.n,of:MIS[m.k].n}))]
+function drawMissions(now){
+ const c=ux,ink='#2d2623';headPod();purse();txt('MISSIONS',18,50,ink,15);c.fillStyle=ink;c.fillRect(120,56,80,1);c.fillRect(140,58,60,1)
+ missRows().forEach((m,i)=>{const x=12,y=72+72*i,w=192,h=66
+  c.fillStyle=ink;c.fillRect(x,y,w-4,h);c.fillRect(x,y,w,h-4);c.fillRect(x+w-4,y,2,h-2);c.fillStyle=m.main?'#ff9a3c':'#89817a';c.fillRect(x,y,w,1)
+  txt(m.main?'PRINCIPALE':'MISSION',x+8,y+6,m.main?'#ff9a3c':'#c6bfb4',5)
+  const g=glyphs(String(m.c),'#fff4de',9).tw;txt(m.c,x+w-8,y+6,'#fff4de',9,1);blit(V('carte-credit-petite'),x+w-8-g-15,y+5)
+  blit(SP['mod/case-'+(m.n>=m.of?'cochee':'vide')],x+8,y+20);wrap(m.t,160).forEach((l,j)=>txt(l,x+23,y+21+12*j,'#fff4de'))
+  blit(SP['mod/barre-vide'],x+23,y+52);const b=SP['mod/barre-pleine'];if(m.n>0&&b?.width){const k=1+Math.round(58*Math.min(1,m.n/m.of));c.drawImage(b,0,0,k,5,x+23,y+52,k,5)}
+  txt(m.s||m.n+' / '+m.of,x+90,y+51,m.s==='Réussie'?'#86ffff':m.s?'#ff9a3c':'#c6bfb4')
+  if(m.main&&m.s!=='Réussie')txt(m.s?'Prochaine ascension':'Pont 3',x+w-8,y+51,'#c6bfb4',9,1)})
+ const p=held('kBack');c.fillStyle=ink;c.fillRect(38,300,140,30);c.fillStyle=p?'#86ffff':'#09cee9';c.fillRect(40,302,136,26);if(!p){c.fillStyle='#86ffff';c.fillRect(40,302,136,2);c.fillStyle='#057894';c.fillRect(40,326,136,2)}txt('RETOUR',108,310,ink,10,.5)
+ blit(UI('onglet-pod'),lx(15,54),350);blit(UI('onglet-pirater-grise'),lx(78,54),350);blit(misTab(),lx(142,32),350);drawGear()}
+
 /* ---------- modules ---------- */
 // ab: the ability of the former enemies that does the same thing
 const MODS={
@@ -1287,6 +1338,7 @@ const booms=[]
 function boom(o){booms.push({x:26+28*o.x-8,y:184+32*o.y-8,t0:performance.now()});tone(90,.35,'sawtooth',.09);tone(60,.4,'square',.07,.05);buzz([25,20,40])}
 // destroyed in time by an alignment, a cascade or a special orb: it hits the enemy like a single shot of its colour
 function defuse(o){
+ mission('instable')
  const e=o.t;o.un=0;foe.unw=UN.WAIT+1;boom(o);flyer(cellPt(Math.round(o.y),Math.round(o.x)),foeCenter(),ELEM[e].fx,120,300,9)
  pending.push((async()=>{await wait(430);if(foe?.hp>0){view.shake=performance.now()+200;hitFoe(e,shotDmg(1,e),false);hud()}})())}
 // after each swap: the counter goes down, at zero it blows up on Pod and never kills
@@ -1297,7 +1349,7 @@ async function unStep(){
  foe.unw=UN.WAIT;boom(o);const r=Math.round(o.y),c=Math.round(o.x),t0=o.t;o.sc=0
  o.t=[0,1,2,3].filter(t=>t!==t0).sort(()=>Math.random()-.5).find(t=>{o.t=t;return!matchAt(r,c)})??t0
  flyer(cellPt(r,c),slimCenter(),'#ff9a3c',60,300,9);tween(o,{sc:1},260,E.back,420)
- await wait(380);const d=Math.min(UN.DMG,Math.max(0,S.hp-1));S.hp-=d;view.slimHurt=performance.now();view.shake=view.slimHurt+280;float(slimX(),GY-48,'−'+d,'#ff6f8a',1);burst(...slimCenter(),'#ff9a3c',14);buzz(60);hud();await wait(330)}
+ await wait(380);const d=Math.min(UN.DMG,Math.max(0,S.hp-1));if(d)hurt();S.hp-=d;view.slimHurt=performance.now();view.shake=view.slimHurt+280;float(slimX(),GY-48,'−'+d,'#ff6f8a',1);burst(...slimCenter(),'#ff9a3c',14);buzz(60);hud();await wait(330)}
 // the enemy leaves with its nets and its unstable orb
 function dropMods(){for(const o of grid.flat())if(o)o.un=o.web=0}
 // arrival: name, icon and one sentence for each module, without stopping the game
@@ -1347,6 +1399,7 @@ function hitFoe(e,dmg,charged){const weak=e===foe.weak,top=GY-foe.pic.height*foe
   float(foeX(),charged?GY-32:top-2,'−'+dmg,weak?'#ffe35c':'#fff','big');burst(...foeCenter(),ELEM[e].fx,charged?22:8)
   spawnFx('hit_'+['fire','ice','thunder','plant'][e],5,foeX(),GY-foe.pic.height*foe.s/2-(foe.fly?2:0),charged?52:34,320)}
 async function riposte(){
+ mission('contre')
  const e=domElem(),dmg=shotDmg(1,e);ripT=Infinity;if(!RM.matches)view.slow=performance.now()
  float(slimX(),GY-62,'Contre-attaque !','#ffd970',1);burst(...slimCenter(),'#ffd970',10);[1050,1400,2100].forEach((f,i)=>tone(f,.16+.06*i,'triangle',.09,.07*i));buzz([15,20,15,20,45])
  await wait(120);if(dk)dk.done=1;tween(view,{dx:0},200,E.out);view.robotAct=1;view.slimAtk=performance.now()-230;view.shotCol=ELEM[e].fx
@@ -1366,7 +1419,7 @@ async function shoot(charged){
  const top=GY-foe.pic.height*foe.s-(foe.fly?2:0)
  if(!charged&&foe.ab==='blink'&&Math.random()<.2){float(foeX(),top-2,'Esquive','#d6f6ff',1);tone(900,.08,'sine',.05)}
  else{
-  hitFoe(e,dmg,charged)}
+  hitFoe(e,dmg,charged);if(charged&&c>=PW_N&&weak)mission('sept')}
  hud();await wait(charged?350:120)
  if(!S.p&&foe.hp<=Math.ceil(foe.life*.15)){wantShot=null;return tutoChoice()}
  if(foe.hp<=0){wantShot=null;return knockout()}
@@ -1400,7 +1453,7 @@ async function resolve(swap){
   }
   // trigger existing specials (chain)
   const queue=[...clear].filter(k=>grid[k/NC|0][k%NC].sp),done=new Set()
-  while(queue.length){const k=queue.shift();if(done.has(k))continue;done.add(k)
+  while(queue.length){const k=queue.shift();if(done.has(k))continue;done.add(k);mission('special')
    const r=k/NC|0,c=k%NC,sp=grid[r][c].sp,add=[]
    if(sp===1){for(let x=0;x<NC;x++)add.push(K(r,x));beams.push({k:'h',i:r,t0:performance.now()})}
    if(sp===2){for(let y=0;y<NR;y++)add.push(K(y,c));beams.push({k:'v',i:c,t0:performance.now()})}
@@ -1465,7 +1518,7 @@ async function endTurn(tick){
  if(foe.hp<=0)return knockout()
  const hs=tick?healers():0
  if(hs){const n=Math.min(2*hs,S.max-S.hp);if(n>0){S.hp+=n;float(slimX()-14,GY-56,'+'+n,'#7dffc6')}S.allies.forEach(a=>{if(a.hp>0&&a.hp<a.max)a.hp=Math.min(a.max,a.hp+hs)});if(wolfUp())S.gh=Math.min(S.gm,S.gh+hs);hud()}
- if(tick&&S.poison>0){S.poison--;S.hp=Math.max(0,S.hp-3);view.slimHurt=performance.now();float(slimX(),GY-48,'−3','#a6ff7d',1);hud();await wait(200)}
+ if(tick&&S.poison>0){S.poison--;hurt();S.hp=Math.max(0,S.hp-3);view.slimHurt=performance.now();float(slimX(),GY-48,'−3','#a6ff7d',1);hud();await wait(200)}
  if(tick){foe.count--;hud()
   if(abIs('regen')&&foe.hp<foe.life){foe.hp=Math.min(foe.life,foe.hp+2);float(foeX(),GY-62,'+2','#7dffc6',1);hud();await wait(250)}
   if(mod(UNS))await unStep()
@@ -1559,7 +1612,7 @@ async function foeCombo(){
    view.shake=performance.now()+280;tone(90,.3,'square',.08);buzz(60);if(ok)float(slimX(),GY-64,'Bloqué','#5ff3ff',1)
    if(wt){S.gh=Math.max(0,S.gh-dmg);view.wolfHurt=performance.now();float(garouX(),GY-70,'−'+dmg,'#ff6f8a',1);burst(...arenaPt(garouX(),GY-40),'#ff5b7b',8)}
    else if(tgt){tgt.hp=Math.max(0,tgt.hp-dmg);tgt.hit=performance.now();const[ax,ay]=allyPos(tgt);float(ax,ay-6,'−'+dmg,'#ff6f8a',1);burst(...arenaPt(ax,ay+8),'#ff5b7b',8)}
-   else{S.hp=Math.max(0,S.hp-dmg);if(!ok)view.slimHurt=performance.now();float(slimX(),GY-48,'−'+dmg,'#ff6f8a',1);burst(...slimCenter(),'#ff5b7b',10)}}
+   else{hurt();S.hp=Math.max(0,S.hp-dmg);if(!ok)view.slimHurt=performance.now();float(slimX(),GY-48,'−'+dmg,'#ff6f8a',1);burst(...slimCenter(),'#ff5b7b',10)}}
   hud();if(ok!=='perfect')await tween(view,{dx:0},200,E.out)
   if(foe.hp<=0||(wt?S.gh<=0:tgt?tgt.hp<=0:S.hp<=0))break}
  foeTurn=false;atk=null;dkReset();hud()
@@ -1701,6 +1754,7 @@ async function captured(){
  if(foe.name==='Cerbère'){G.garou=1;G.tuto=1;save();confetti()
   await panel('Cerbère rejoint l’équipe !','Seul, Pod est presque inoffensif.<p>Avec Cerbère à ses côtés,<br><b>ses tirs font +50 % de dégâts</b>.</p>Mais les ennemis<br>le frappent aussi&nbsp;:<br>s’il est détruit, il ne reviendra pas<br>de cette ascension.',[['Entrer dans la station']],wolfPic)
   return nextRoom()}
+ mission('pirate');fightDone()
  const max=Math.max(12,Math.round(foe.life*.6*1.25/LIFE_K)),kept=await addAlly(mkAlly(foe.name,max),foe.pic)
  const e=ELEM[foe.power],role=foe.role
  const[n,items]=loot();confetti();coinShower(n,arenaPt(foeX(),GY-20))
@@ -1708,7 +1762,7 @@ async function captured(){
  nextRoom(items)
 }
 async function knockout(){
- dropMods();view.md=null
+ dropMods();view.md=null;if(bossIs(1))missionBoss(1);fightDone()
  gainXp()
  const flee=!S.p&&!isCube(foe)&&SP.garou_flee?.width
  coach();if(flee){view.flee=performance.now();view.a=0;tone(220,.25,'sawtooth',.06)}else if(bossIs(1))await bossBreak();else if(!S.p){tone(220,.25,'sawtooth',.06);tween(view,{dx:80},450,E.in)}else if(foe.boss){bossAct('2-mort',RM.matches?1:3800,1);tone(70,.6,'sawtooth',.08);tone(55,1.2,'square',.05,1);view.shake=performance.now()+400;buzz([40,30,40,30,90])}else{shatter();spawnFx('ko_burst',6,foeX(),GY-30,76,520)}
@@ -1726,16 +1780,17 @@ async function nextRoom(items){
  S.next=null
  const next=async()=>{const walk=S.p&&S.r<2;if(walk)S.r++;else{S.p++;S.r=0}save();if(!walk)await leaveDeck();return enterRoom(walk?'walk':'arrive')}
  if(!S.p||S.r<2)return next()
+ const climb=()=>{mission('pont');return next()}
  G.best=Math.max(G.best,S.p)
  save();busy=true;hud();confetti()
  const LT=SP.level_up_banner?'Pont '+S.p:'Pont '+S.p+' terminé !',LB=(SP.level_up_banner?'<img class="lvl" src="'+SPR.level_up_banner+'" alt="">':'')+(items?items+'<br>':'')+'<div class="choice">Pod · '+img(HEART_URL,14)+' <b>'+S.hp+' / '+S.max+' PV</b></div>'
  if(tipOn('camp')){(G.learn??={}).camp=1;if(G.torch<1)G.torch=1;save()
   await panel(LT,LB,[['Continuer']])
   const c0=await panel('Le mode veille','Entre deux ponts,<br>Pod peut se mettre en <b>veille</b><br>avec une '+img(ITEMS.torch.url,18)+' cellule d’énergie&nbsp;:<p>· l’équipe récupère <b style="white-space:nowrap">'+img(HEART_URL,15)+' tous ses PV</b><br>· un <b>marchand</b> répond par radio<br>· l’<b>imprimante 3D</b> fabrique tes plans</p>Sinon, tu montes directement…<br>sans réparation.',[['Se mettre en veille · 1 '+img(ITEMS.torch.url,18)],['Monter sans réparer']],null,false,'parch')
-  if(c0===0){G.torch--;return goCamp()}return next()}
+  if(c0===0){G.torch--;return goCamp()}return climb()}
  const c=await panel(LT,LB,[['↑ Monter au pont '+(S.p+1)],['Se mettre en veille · 1 '+img(ITEMS.torch.url,16)+' ('+G.torch+')',G.torch<1]])
  if(c===1){G.torch--;return goCamp()}
- return next()
+ return climb()
 }
 async function goCamp(){S.pw=null;await campfire();S.shop=null;S.next=null;S.p++;S.r=0;fillFresh();enterRoom('arrive')}
 async function wolfDown(){
@@ -1890,7 +1945,7 @@ function panel(title,body,buttons,pic,dismiss,cls='frame'){
  })
 }
 function info(title,body,pic){if(!busy&&!$('modal').open)panel(title,body,[['Fermer']],pic,true,'parch')}
-$('help').onclick=async()=>{if(busy&&!SC||$('modal').open)return;const c=await panel('Station Ascension','<p><b>Combat</b> · aligne 3 orbes ou plus : ils chargent la <b>Puissance</b>.</p><p><b>Tir</b> · appui court : 1 cran. Appui <b>maintenu</b>, à partir de 2 crans : toute la jauge, bien plus fort. Le tir prend la couleur la plus présente dans la jauge ; tirer ne coûte pas de coup.</p><p><b>Scan</b> · révèle la <b>faiblesse</b> (dégâts ×2,5), l’attaque et les PV.</p><p><b>Attaque ennemie</b> · <b>glisse</b> en bas de l’écran ou touche <b>Esquive</b>, autant que tu veux (0 dégât). Esquive juste quand le cadre touche le bouton : Pod <b>contre-attaque</b> gratuitement. <b>Bloquer</b> : un appui te protège jusqu’au coup (dégâts ÷ 2).</p><p><b>Piratage</b> · affaiblis-le sans le mettre hors service, puis lance une <b>puce</b>.</p><p><b>Ponts</b> · 3 salles puis un gardien. Plus haut : plus fort, plus de butin. Aucune réparation gratuite.</p><p><b>Mode veille</b> · une cellule d’énergie : équipe réparée, marchand par radio, imprimante 3D.</p><p>Le <b>réparateur</b> répare l’équipe, la <b>soute</b> double le butin (mais si elle est détruite, tu perds tout). Pod garde <b>3 unités</b> au plus. Une unité à 0 PV est détruite pour de bon, Cerbère aussi. La <b>soute</b> en combat contient kits et nano-gels.</p><p>Si Pod est hors service, il redémarre en bas ; son équipe l’attend là où il est tombé.</p>',[['Fermer'],['Nouvelle partie'],['Temps d’esquive : '+(G.slow?'long':'normal')]],null,true,'parch')
+$('help').onclick=async()=>{if(busy&&!SC||$('modal').open)return;const c=await panel('Station Ascension','<p><b>Combat</b> · aligne 3 orbes ou plus : ils chargent la <b>Puissance</b>.</p><p><b>Tir</b> · appui court : 1 cran. Appui <b>maintenu</b>, à partir de 2 crans : toute la jauge, bien plus fort. Le tir prend la couleur la plus présente dans la jauge ; tirer ne coûte pas de coup.</p><p><b>Scan</b> · révèle la <b>faiblesse</b> (dégâts ×2,5), l’attaque et les PV.</p><p><b>Attaque ennemie</b> · <b>glisse</b> en bas de l’écran ou touche <b>Esquive</b>, autant que tu veux (0 dégât). Esquive juste quand le cadre touche le bouton : Pod <b>contre-attaque</b> gratuitement. <b>Bloquer</b> : un appui te protège jusqu’au coup (dégâts ÷ 2).</p><p><b>Piratage</b> · affaiblis-le sans le mettre hors service, puis lance une <b>puce</b>.</p><p><b>Ponts</b> · 3 salles puis un gardien. Plus haut : plus fort, plus de butin. Aucune réparation gratuite.</p><p><b>Missions</b> · trois à la fois, dans l’onglet Missions. Une mission finie paie tout de suite.</p><p><b>Mode veille</b> · une cellule d’énergie : équipe réparée, marchand par radio, imprimante 3D.</p><p>Le <b>réparateur</b> répare l’équipe, la <b>soute</b> double le butin (mais si elle est détruite, tu perds tout). Pod garde <b>3 unités</b> au plus. Une unité à 0 PV est détruite pour de bon, Cerbère aussi. La <b>soute</b> en combat contient kits et nano-gels.</p><p>Si Pod est hors service, il redémarre en bas ; son équipe l’attend là où il est tombé.</p>',[['Fermer'],['Nouvelle partie'],['Temps d’esquive : '+(G.slow?'long':'normal')]],null,true,'parch')
  if(c===2){G.slow=G.slow?0:1;save();return $('help').onclick()}
  if(c===1)askWipe()}
 $('team').onclick=()=>{info('Équipe de Pod',(G.garou?'<p>'+img(wolfPic.toDataURL(),28)+' <b>Cerbère</b> · '+(S.gh>0?S.gh+' / '+S.gm+' PV · tirs +50 %':'détruit')+'</p>':'')+'<p>'+img(slimPreview(curSkin()).toDataURL(),28)+' <b>Pod</b> · '+S.hp+' / '+S.max+' PV · skin '+curSkin()+'</p><p>'+skinBy(curSkin()).d.join(' ')+'</p>'+S.allies.map(a=>{const r=roleOf(a.name);return '<p>'+img(picUrl(a.name),24)+' <b>'+a.name+'</b> · '+a.hp+'/'+a.max+' PV · '+(r==='healer'?'réparateur':r==='bag'?'soute':'tirs '+ELEM[a.power].name.toLowerCase()+' +15 %')+'</p>'}).join('')+(G.stranded.length?'<p>⚑ En attente : '+G.stranded.map(s=>s.allies.map(a=>a.name).join(', ')+' (pont '+s.p+')').join(' · ')+'</p>':''))}
@@ -1973,7 +2028,7 @@ fire.addEventListener('contextmenu',e=>e.preventDefault())
 $('scan').onclick=()=>{view.hl=null;scan()}
 const idleUi=()=>(!busy||SC)&&!$('modal').open&&S&&(S.camp!==2||SC)
 $('block').addEventListener('pointerdown',e=>{e.preventDefault();block()})
-$('oFoe').onclick=()=>$('tip').onclick();$('oHack').onclick=()=>throwStar()
+$('oFoe').onclick=()=>$('tip').onclick();$('oHack').onclick=()=>throwStar();$('oMis').onclick=()=>{if(idleUi())openMissions()}
 $('oVie').onclick=()=>{if(!idleUi())return;G.potion+G.elixir>0&&foe?pouch():inventory(false)}
 $('oShip').onclick=async()=>{if(!idleUi())return;const c=await panel('Pod','Pont '+Math.max(1,S.p)+' · '+img(COIN_URL,14)+' <b>'+G.gold+'</b> crédits',[['Apparence'],['Équipe'],['Inventaire'],['Orbes'],['Plan de la station'],['Base de données'],['Fermer']],null,true);[()=>openSkin(),()=>$('team').onclick(),()=>$('stars').onclick(),()=>coach({...FOUR(),after(){coach(SPECIAL())}}),()=>$('map').onclick(),()=>bestiary(true)][c]?.()}
 $('oGear').onclick=async()=>{if(!idleUi())return;const on=(l,v)=>l+' : '+(v?'oui':'non'),c=await panel('Réglages','',[['Reprendre'],[on('Son',!muted)],[on('Orbes daltonien',G.dal)],['Main : '+(G.left?'gauche':'droite')],['Temps d’esquive : '+(G.slow?'long':'normal')],['Aide et nouvelle partie']],null,true)
