@@ -376,6 +376,7 @@ const ROBOT_D=[[90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,9
 const ROBOT_SPD=[1,1.5,1,1.5,1.8,2.4,1.5,2.2,1.5],ROBOT_T=ROBOT_D.map((d,i)=>d.reduce((a,b)=>a+b)/ROBOT_SPD[i])
 function robotSheet(k){const s=SP['robot_'+(k||curSkin())];return s&&s.width?s:null}
 function robotFrame(now){
+ if(deck.go)return[5+Math.floor(now/80)%6,8]
  if(dk&&!dk.done&&dk.t>=view.slimHurt&&dk.t>=(view.slimAtk||0)){const u=Math.max(0,now-dk.t),r=dk.dir>0?8:6;if(u<dk.D)return[4+Math.floor(9*u/dk.D),r];if(u<dk.D+DK.REC)return[13+Math.floor(8*(u-dk.D)/DK.REC),r]}
  if(view.gd&&ripT!==Infinity){const u=Math.max(0,now-view.gd);return[u<150?9+Math.floor(u/30):14+Math.floor((u-150)/110)%4,7]}
  {const u=now-(view.gdHit||-1e4);if(u>=0&&u<430&&view.gdHit>(view.slimAtk||0))return[u<160?18+Math.floor(u/40)%2:26+Math.floor((u-160)/30),7]}
@@ -553,7 +554,7 @@ const SY=37,ui=$('ui');let ux=ui.getContext('2d')
 const skies={k:'',c:null}
 const RACK=[['oVie',0,0,107,37],['oGear',179,344,37,40],['oFoe',109,0,107,52],['scan',156,154,42,28],['block',4,306,64,38],['fire',70,306,140,38],['oShip',8,344,66,40],['oHack',75,344,62,40]]
 const scene=$('scene'),sx=scene.getContext('2d'),fx=$('fx'),fxx=fx.getContext('2d')
-const wolfUp=()=>G.garou&&S.gh>0,slimX=()=>wolfUp()||FOE_TEST&&S&&S.allies.length?90:49,garouX=()=>31,foeX=()=>168,GY=99
+const wolfUp=()=>G.garou&&S.gh>0,slimX=()=>wolfUp()||FOE_TEST&&S&&S.allies.length?90:49,garouX=()=>31,foeX=()=>168+(deck.to!==null&&deck.k?Math.round((deck.to-deckLeft())*deck.k):0),GY=99
 function arenaPt(x,y){const r=ui.getBoundingClientRect();return[r.left+(OX+x)*AK,r.top+(OY+SY+y)*AK]}
 const natPt=(x,y)=>arenaPt(x,y-SY)
 // left-handed: the lower half is mirrored, except the board
@@ -607,33 +608,49 @@ function backdrop(scene=1,base='fond-metal'){
  return c}
 // One long picture per deck. cx = middle of the view; px, in, dark = the team walking through the door.
 const DEC=n=>SP['dec/'+n]
-const DOOR_X={0:108,1:551,2:90,3:1016},ROOM_X={1:[230,850,400],2:[620,860,300],3:[180,450,740]}
+const DOOR_X={0:108,1:551,2:90,3:1016},ROOM_X={1:[120,270,420],2:[260,570,880],3:[180,480,780]}
 const FLICK=[[124,61,88,36],[310,18,14,105],[401,19,15,106],[564,56,85,40],[769,18,15,101],[915,18,15,107]]
-const deck={n:0,cx:108,door:0,px:0,in:0,dark:0,skip:0}
+const deck={n:0,cx:108,door:0,px:0,in:0,dark:0,skip:0,go:0,to:null,k:0}
 const deckLeft=()=>Math.round(Math.max(0,Math.min(1102-W0,deck.cx-108-OX)))
-function setDeck(p,r){const n=p?(p-1)%3+1:0;Object.assign(deck,{n,cx:n?ROOM_X[n][r]:108,door:0,px:0,in:0,dark:0,skip:0})}
+function setDeck(p,r){const n=p?(p-1)%3+1:0;Object.assign(deck,{n,cx:n?ROOM_X[n][r]:108,door:0,px:0,in:0,dark:0,skip:0,go:0,to:null,k:0})}
 function drawDeck(c,now){
  const n=deck.n,im=DEC('pont-'+n),y=OY+38,l=n?deckLeft():0
  if(n){if(!im?.width)return;c.drawImage(im,l,0,W0,111,0,y,W0,111)
   const f=n===3&&!RM.matches&&DEC('pont-3-lumieres');if(f?.width){const k=Math.floor(now/120)%50;let sx=0;for(const[a,b,w,h]of FLICK){if(a+w>l&&a<l+W0)c.drawImage(f,sx,107*k,w,h,a-l,y+b,w,h);sx+=w}}}
  const d=Math.round(deck.door),q=DEC('porte-'+(n||'sas'));if(d>0&&q?.width)c.drawImage(q,(d-1)*73,0,73,63,n?DOOR_X[n]-36-l:OX+72,y+27,73,63)}
-// Pod walks to the door of the deck, goes in, the door shuts. A tap shortens it.
-async function throughDoor(){
+const deckAt=l=>l+108+OX // middle of the view for a left edge
+const deckGo=(to,ms,e=E.io,d=0)=>tween(deck,to,deck.skip?1:ms,e,deck.skip?0:d)
+// a tap shortens the walk
+async function deckWalk(f){
+ const fast=()=>{deck.skip=1;for(const w of tweens)if(w.o===deck){w.dur=1;w.t0=Math.min(w.t0,performance.now())}}
+ addEventListener('pointerdown',fast,true)
+ try{await f()}finally{removeEventListener('pointerdown',fast,true);deck.go=0}}
+// end of a deck: the door when it is on the right (airlock, decks 1 and 3), else the right edge
+async function leaveDeck(){
  if(foe?.boss&&view.a>0)await tween(view,{a:0},250,E.lin)
  if(RM.matches)return
- const go=(to,ms,e=E.io,d=0)=>tween(deck,to,deck.skip?1:ms,e,deck.skip?0:d),fast=()=>{deck.skip=1;for(const w of tweens)if(w.o===deck){w.dur=1;w.t0=Math.min(w.t0,performance.now())}}
- addEventListener('pointerdown',fast,true)
- try{
-  const a=deckLeft(),old=deck.cx;deck.cx=DOOR_X[deck.n];const b=deck.n?deckLeft():0;deck.cx=old
-  const x=deck.n?DOOR_X[deck.n]-b-OX:108,far=deck.n?Math.abs(b-a):0
+ await deckWalk(async()=>{
+  const a=deckLeft();deck.go=1
+  if(deck.n===2){deck.cx=deckAt(a);await Promise.all([deckGo({cx:deckAt(1102-W0),px:W0-OX+30},950,E.in),deckGo({dark:1},240,E.lin,710)]);return}
+  let x=108
   // start from the clamped middle, or the picture would wait before moving
-  if(deck.n){deck.cx=a+108+OX;if(far>4)await go({cx:b+108+OX},Math.max(350,Math.min(900,far*1.4)))}
+  if(deck.n){const b=Math.max(0,Math.min(1102-W0,DOOR_X[deck.n]-108-OX)),far=b-a;x=DOOR_X[deck.n]-b-OX;deck.cx=deckAt(a);if(far>4)await deckGo({cx:deckAt(b)},Math.max(350,Math.min(900,far*1.4)))}
   tone(180,.25,'sawtooth',.03);tone(90,.3,'square',.03,.05)
-  await Promise.all([go({door:9},340,E.lin),go({px:x-slimX()},420,E.io,60)])
-  await go({in:1},300,E.lin)
-  tone(120,.2,'square',.04,.12);await Promise.all([go({door:0},240,E.lin),go({dark:1},160,E.lin,140)])
- }finally{removeEventListener('pointerdown',fast,true)}
-}
+  await Promise.all([deckGo({door:9},340,E.lin),deckGo({px:x-slimX()},420,E.io,60)])
+  deck.go=0;await deckGo({in:1},300,E.lin)
+  tone(120,.2,'square',.04,.12);await Promise.all([deckGo({door:0},240,E.lin),deckGo({dark:1},160,E.lin,140)])
+ })}
+// walk: next room of the same deck, from the left edge "from". arrive: first room of a deck
+function comeIn(mode,from){
+ const to=deckLeft(),end=deck.cx,l=mode==='walk'?from:0,d=to-l,door=mode!=='walk'&&deck.n===2
+ deck.cx=deckAt(l);deck.to=to;deck.k=d>=60?Math.max(1,(W0-OX+34-168)/d):0
+ if(mode!=='walk'){deck.dark=1;deck.px=-(slimX()+OX+40)}
+ if(door){deck.door=9;deck.in=1;deck.px=DOOR_X[2]-OX-slimX()}
+ return deckWalk(async()=>{
+  if(door){await deckGo({dark:0},200,E.lin);await deckGo({in:0},320,E.lin);tone(120,.2,'square',.04,.1);deckGo({door:0},260,E.lin,120)}
+  else if(deck.dark)deckGo({dark:0},260,E.lin)
+  deck.go=1;await deckGo({cx:deckAt(to),px:0},1000)
+  deck.to=null;deck.cx=end})}
 const BSH={'1-pose':[75,28],'1-agitation':[75,28],'1-degats':[75,4],'1-mort':[75,17],transition:[130,69],'2-pose':[130,25],'2-attaque':[130,20],'2-degats':[130,12],'2-gros-coup':[130,20],'2-mort':[130,36]}
 const B_TR=[...Array(69)].map((_,i)=>(i<8?160:i<52?140:i<65?80:120)/1.7),B_TR_T=B_TR.reduce((a,b)=>a+b)
 const bossSheet=k=>DEC(k==='transition'?'boss-transition':'boss-'+k)
@@ -699,7 +716,7 @@ function drawArena(now){
  if(wolfUp())blit(sha,garouX()-19,GY);blit(sha,X-19,GY)
  // hacked units: small, on the back row, never over Pod
  const shown=S.allies.slice(-4)
- shown.forEach((a,i)=>{const[x,y,w,h]=allyBox(a,i),bl=now-(a.hit||-1e4)<450&&Math.floor(now/60)%2;drawMon(c,a.name,x,y+h+Math.round(Math.sin(now/180+i)),h,now,true,bl?.3:1);const m=byName(a.name),q=im2(a.name);if(isCube(m)){if(now-(a.hit||-1e4)<200&&m.hitPic?.width)c.drawImage(m.hitPic,x-(h>>1),y,h,h);if(!walk&&q?.width&&now-(view.scan||-1e5)>=5500)blit(q,x-(q.width>>1),y-8)}})
+ shown.forEach((a,i)=>{const[x,y,w,h]=allyBox(a,i),bl=now-(a.hit||-1e4)<450&&Math.floor(now/60)%2;drawMon(c,a.name,x,y+h+Math.round(Math.sin(now/(deck.go?80:180)+i)*(deck.go?2:1)),h,now,true,bl?.3:1);const m=byName(a.name),q=im2(a.name);if(isCube(m)){if(now-(a.hit||-1e4)<200&&m.hitPic?.width)c.drawImage(m.hitPic,x-(h>>1),y,h,h);if(!walk&&q?.width&&now-(view.scan||-1e5)>=5500)blit(q,x-(q.width>>1),y-8)}})
  if(wolfUp()){const m=byName('Cerbère'),at=now-view.wolfAtk,bl=now-(view.wolfHurt||-1e4)<450&&Math.floor(now/60)%2;let row=0,i=Math.floor(now/150)%6;if(at>=0&&at<570){row=1;i=Math.min(5,Math.floor(at/95))}
   if(isCube(m)){const h=44,x=garouX()+4-(h>>1),y=GY-h+Math.round(Math.sin(now/260)*1.5),ht=now-(view.wolfHurt||-1e4);if(ht<200&&m.hitPic?.width)c.drawImage(m.hitPic,x,y,h,h);else if(m.sheet){c.globalAlpha=bl?.35:1;c.drawImage(m.sheet,i*m.fw,row*m.fh,m.fw,m.fh,x,y,h,h);c.globalAlpha=1}}
   else if(m.sheet){c.save();c.globalAlpha=bl?.35:1;c.translate(garouX(),GY+2+(m.pads?.[row]?.[i]??0));c.scale(-1,1);c.drawImage(m.sheet,i*m.fw,row*m.fh,m.fw,m.fh,-m.fw/2,-m.fh,m.fw,m.fh);c.restore()}}
@@ -731,7 +748,7 @@ function drawArena(now){
  if(throwArc){const u=throwArc.u,x=Math.round(lerp(X+20,Y,u)),y=Math.round(GY-36-Math.sin(u*Math.PI)*34),sf=starAt(now);if(sf)c.drawImage(...sf,x-8,y-8,16,16);else c.drawImage(star,x-8,y-8,16,16)}
  if(ball){const sf=starAt(now),x=Math.round(Y+Math.sin(ball.rot)*8),y=Math.round(ball.y);if(sf)c.drawImage(...sf,x-8,y-15,16,16);else c.drawImage(star,x-8,y-15,16,16)}
  // moves left before the attack: fixed above the enemy, under the damage numbers
- if(foe&&foe.hp>0&&view.a>.9&&view.sc>.9&&!S.camp){const n=Math.max(0,foeTurn?0:foe.count);blit(UI(n<(bossIs(1)?4:2)?'compteur-coups-alerte':'compteur-coups'),144,55-SY);txt(n,184.5,59-SY,'#2d2623',9,.5)}
+ if(foe&&foe.hp>0&&view.a>.9&&view.sc>.9&&!S.camp&&deck.to===null){const n=Math.max(0,foeTurn?0:foe.count);blit(UI(n<(bossIs(1)?4:2)?'compteur-coups-alerte':'compteur-coups'),144,55-SY);txt(n,184.5,59-SY,'#2d2623',9,.5)}
  if(deck.dark>0){c.globalAlpha=deck.dark;c.fillStyle='#2d2623';c.fillRect(-OX,0,W0,113);c.globalAlpha=1}
  for(let i=floaters.length;i--;){const f=floaters[i],u=(now-f.t0)/900;if(u>=1){floaters.splice(i,1);continue}
   c.globalAlpha=u>.8?.5:1;const y=Math.max(4,Math.round(f.y-E.out(u)*14))
@@ -1572,9 +1589,10 @@ async function tutoChoice(){
 const img=(url,h=18)=>'<img src="'+url+'" alt="" style="height:'+h+'px;image-rendering:pixelated;vertical-align:middle">'
 function newRun(){
  S={aff:skinBy(G.skin).el??1,skin:G.skin,p:G.tuto?1:0,r:0,room:0,poison:0,hp:100,max:100,gh:60,gm:60,allies:[],dex:[],met:[],camp:0,coach:{}}
- G.started=1;fillFresh();enterRoom()
+ G.started=1;fillFresh();enterRoom('arrive')
 }
-async function enterRoom(){
+async function enterRoom(mode){
+ const from=deckLeft()
  S.room=S.p?roomIdx(S.p,S.r):0;S.camp=0;coach();if(S.gm==null){S.gm=60;S.gh=60}
  let m,guard=false
  if(!S.p)m=byName('Cerbère')
@@ -1583,14 +1601,15 @@ async function enterRoom(){
  const k=scaleOf(Math.max(1,S.p)),g=guard&&!m.boss&&m.name!=='Drake-X'?1.3:1
  foe={...m,life:Math.round(m.life*k.life*g*(S.p?LIFE_K:1)),atk:Math.round(m.atk*k.atk*(guard?1.1:1)*(S.p?1.3:1)),count:m.every,guard};foe.hp=foe.life;const resumed=foe.boss&&!!S.boss;if(foe.boss)bossInit();S.met.push(foe.name)
  save()
- setDeck(S.p,S.r);view.bs=null
- if(!RM.matches){deck.dark=1;deck.px=-60;tween(deck,{dark:0},260,E.lin);tween(deck,{px:0},420,E.out)}
+ setDeck(S.p,S.r);view.bs=null;const come=mode&&S.p&&!RM.matches?comeIn(mode,from):null,along=come&&deck.k>0
+ if(!come&&!RM.matches){deck.dark=1;deck.px=-60;tween(deck,{dark:0},260,E.lin);tween(deck,{px:0},420,E.out)}
  wantShot=null;{const w=pwOf();if(!resumed)w.pts=Math.min(w.pts,3*PW_NOTCH);fitPow()}if(!foe.boss)foe.known=!isCube(foe)&&dex.includes(foe.name)?1:0
- ball=null;Object.assign(view,foe.boss?{sc:1,a:1,dx:0,dy:-110}:{sc:.2,a:0,dx:30,dy:0})
+ ball=null;Object.assign(view,along?{sc:1,a:1,dx:0,dy:0}:foe.boss?{sc:1,a:1,dx:0,dy:-110}:{sc:.2,a:0,dx:30,dy:0})
  busy=true;hud()
  banner(S.p?(guard?'Gardien du pont '+S.p:'Pont '+S.p+' · salle '+(S.r+1)):'Sas d’arrimage')
- if(foe.boss){await tween(view,{dy:0},RM.matches?1:900,E.in);tone(60,.4,'square',.09);view.shake=performance.now()+300;buzz(60);if(bossIs(1))banner('Détruis-le avant son réveil !')}
- else await tween(view,{sc:1,a:1,dx:0},450,E.back)
+ if(along){await come;if(bossIs(1))banner('Détruis-le avant son réveil !')}
+ else if(foe.boss){await tween(view,{dy:0},RM.matches?1:900,E.in);tone(60,.4,'square',.09);view.shake=performance.now()+300;buzz(60);if(bossIs(1))banner('Détruis-le avant son réveil !')}
+ else await Promise.all([come,tween(view,{sc:1,a:1,dx:0},450,E.back,come?450:0)])
  if(!foe.boss&&(!isCube(foe)||guard))float(foeX(),GY-4,guard?'Gardien !':isCube(foe)?CUBE:dex.includes(foe.name)?foe.name:'Nouveau !',guard?'#ff9a6b':dex.includes(foe.name)?'#fff':'#7dffc6',1)
  if(S.p&&S.r===0){const i=G.stranded.findIndex(s=>s.p===S.p)
   if(i>=0&&S.allies.length<TEAM){const st=G.stranded.splice(i,1)[0],back=st.allies.splice(TEAM-S.allies.length);if(back.length)G.stranded.push({p:S.p,allies:back});S.allies.push(...st.allies);save();hud()
@@ -1646,7 +1665,7 @@ async function knockout(){
 async function nextRoom(items){
  busy=true;await skinNews()
  S.next=null
- const next=async()=>{if(S.p&&S.r<2)S.r++;else{S.p++;S.r=0}save();await throughDoor();return enterRoom()}
+ const next=async()=>{const walk=S.p&&S.r<2;if(walk)S.r++;else{S.p++;S.r=0}save();if(!walk)await leaveDeck();return enterRoom(walk?'walk':'arrive')}
  if(!S.p||S.r<2)return next()
  G.best=Math.max(G.best,S.p)
  save();busy=true;hud();confetti()
@@ -1659,7 +1678,7 @@ async function nextRoom(items){
  if(c===1){G.torch--;return goCamp()}
  return next()
 }
-async function goCamp(){S.pw=null;await campfire();S.shop=null;S.next=null;S.p++;S.r=0;fillFresh();enterRoom()}
+async function goCamp(){S.pw=null;await campfire();S.shop=null;S.next=null;S.p++;S.r=0;fillFresh();enterRoom('arrive')}
 async function wolfDown(){
  await wait(250)
  tone(140,.5,'sawtooth',.07);buzz([40,40,80]);save();hud()
