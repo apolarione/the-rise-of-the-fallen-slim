@@ -221,6 +221,8 @@ Origine : 4 retours d'un testeur transmis par l'utilisateur. Les solutions sont 
 - 3 missions actives : une principale et deux tirées au hasard, jamais en double. Une mission finie paie aussitôt, avec un message, puis une autre la remplace.
 - **Principale : « Détruis le Boss 01 avant son réveil »**, 60 crédits, une fois par ascension.
 - Tirage : finir un combat sans perdre de PV (20) ; 3 contre-attaques (20) ; un tir chargé à 7 crans sur la faiblesse (15) ; déclencher 3 orbes spéciaux (15) ; pirater 2 unités (25) ; finir un pont sans se mettre en veille (30) ; détruire 2 orbes instables à temps (20).
+- Tirage, ajout : bloquer 5 coups (15).
+- **Changer de mission** : chaque mission tirée a un bouton « Changer », gratuit, une fois par pont pour l'ensemble des deux. La nouvelle est différente des deux affichées. La progression de l'ancienne est perdue. La principale ne se change pas. Raison : sans cela, un joueur qui n'esquive pas ou ne pirate pas garde une mission impossible pour toujours.
 - Lieu : l'onglet verrouillé « ?? » de la barre du bas devient l'onglet **Missions**, avec un point lumineux quand une mission vient d'être finie. La liste montre objectif, progression et récompense. Progression sauvegardée.
 - Mesurer les crédits gagnés par pont avec et sans missions. But : +50 à +80 %.
 
