@@ -106,6 +106,12 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
 - **Coups avant l'attaque : au-dessus de l'ennemi** [U], dans une étiquette fixe, rouge quand il reste 1 ou 0 coup [GD]. Fichiers et positions : `ASSETS/Interface pixel art - coups ennemi/`, qui prime sur `Interface pixel art/`.
 - Pod garde la couleur de son noyau jusqu'à l'étape 4 ; ensuite, Orange au départ.
 
+### 0.6 sexies Revue de l'étape 3 (23/12)
+- Validée. La chance de piratage et le nombre de puces restent sous PIRATER [GD] : sans eux, le joueur dépense une puce à l'aveugle.
+- **Pod reste toujours lisible** : Cerbère et les alliés se placent derrière lui, sans le couvrir ni sortir de l'écran.
+- **Un seul texte à la fois dans la scène** : le titre de salle, le résultat du Scan et le compteur de coups ne se chevauchent jamais.
+- La borne et l'écran titre passent à la nouvelle DA avec l'étape 5.
+
 ### 0.7 Ordre de travail
 1. Combat : grille 6×4, Puissance, TIR court et maintenu, élément dominant, Scan.
 2. Tour ennemi : ESQUIVE et défense.

@@ -62,7 +62,7 @@ t=t[:i]+r"""const EL=['plasma','cryo','ion','bio'],UI=n=>SP['ui/'+n],BT=n=>G.lef
 const blit=(im,x,y)=>{if(im?.width)ux.drawImage(im,Math.round(x),Math.round(y))}
 const strip=(im,i,n,x,y)=>{if(im?.width){const w=im.width/n;ux.drawImage(im,i*w,0,w,im.height,Math.round(x),Math.round(y),w,im.height)}}
 // pixel text: drawn once, thresholded so the enlarged glyphs stay crisp, then cached
-const GLY=new Map(),SUBST={'−':'-','–':'-','—':'-','×':'x','·':'-','…':'...',' ':' ',' ':' ','«':'"','»':'"'}
+const GLY=new Map(),SUBST={'\\u00a0':' ','\\u202f':' ','−':'-'}
 function glyphs(s,col,px,out){const key=s+'|'+col+'|'+px+'|'+(out||'');let g=GLY.get(key);if(g)return g
  const c=document.createElement('canvas'),q=c.getContext('2d',{willReadFrequently:true}),F=px+'px '+(px%9?'PodTitre':'PodTexte')+',monospace',str=[...s].map(x=>SUBST[x]??x).join('')
  q.font=F;const w=Math.ceil(q.measureText(str).width)+4,cap=Math.round(q.measureText('H').actualBoundingBoxAscent);c.width=w;c.height=px*2+4;q.font=F;q.fillStyle=col;q.fillText(str,2,cap+Math.ceil(px*.4)+2)
