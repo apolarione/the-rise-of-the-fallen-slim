@@ -195,6 +195,35 @@ Texte de l'écran Skin à remplacer, car il dit que les skins sont esthétiques 
 
 - **L'onglet « VAISSEAU » s'appelle « POD »** [U], fenêtre comprise, avec une petite tête de Pod à la place de l'icône de vaisseau [GD]. Images : `ASSETS/Onglet pod/`.
 
+### 0.6 quindecies Retours d'un testeur (23/12) — prime sur les règles contraires plus haut
+Origine : 4 retours d'un testeur transmis par l'utilisateur. Les solutions sont [GD], sauf mention [U].
+
+**A. Le skin s'applique tout de suite**
+- Constat vérifié : un skin choisi dans Apparence ne changeait rien pendant l'ascension en cours. L'ancienne règle « fixe pour toute l'ascension » est supprimée.
+- Dès qu'un skin débloqué est choisi, couleur **et** capacité changent partout, partie en cours comprise. PV, jauge et alliés ne bougent pas.
+- Un skin verrouillé affiche « Verrouillé : niveau N » et Pod garde le sien. Les textes « Équipé au prochain départ » et « au départ de la prochaine ascension » disparaissent.
+
+**B. Expliquer les orbes**
+- Écran cathodique « LES 4 ORBES » : image, nom et couleur de chacun. **Plasma** rouge, **Cryo** bleu, **Ion** jaune, **Bio** vert. Phrase : « Vise la couleur que le Scan affiche : dégâts ×2,5. »
+- Écran « ORBES SPÉCIAUX », animé : **4 alignés à l'horizontale** = orbe Ligne, détruit la rangée ; **4 à la verticale** = orbe Colonne, détruit la colonne ; **5, ou un angle en L ou en T** = orbe Bombe, détruit les 8 cases autour. Phrase : « Aligne-le avec sa couleur pour le déclencher. »
+- Quand : « LES 4 ORBES » une fois, juste avant le premier Scan. « ORBES SPÉCIAUX » une fois, à la création du premier. Les deux restent lisibles dans POD > « Orbes ». Les anciennes sauvegardes les voient aussi une fois.
+- Partout où une faiblesse s'affiche, montrer le nom et l'orbe, pas seulement une couleur.
+
+**C. Combats plus variés**
+- Constat : ennemis identiques et capacités désactivées (§ 0.6 quater). Les cubes restent [U], mais **chacun reçoit un module**, annoncé à son arrivée par son nom, une icône et une phrase courte, puis visible près de lui pendant tout le combat.
+- Modules : **Filet** (chaque coup bloque 2 orbes), **Bouclier** (dégâts divisés par 2 hors faiblesse), **Surchauffe** (attaque +3 après chaque coup), **Spores** (+2 PV après chaque échange), **Siphon** (récupère la moitié des dégâts infligés), **Orbe instable** (nouveau).
+- **Orbe instable** : un orbe de la grille porte un compteur de 4 échanges. Détruit à temps, il explose sur l'ennemi (dégâts d'un tir simple). À zéro, il explose sur Pod (8 PV, ne tue jamais) et un autre apparaît 2 échanges plus tard.
+- Un orbe spécial (Ligne, Colonne, Bombe) ne devient jamais instable, et un orbe instable ne se transforme jamais en orbe spécial : l'alignement le détruit, et l'orbe spécial naît sur une autre case.
+- Répartition : pont 1 salle 1 sans module, salle 2 Filet, gardien Orbe instable. Ensuite au hasard, jamais deux fois de suite le même. À partir du pont 4, les gardiens en ont deux. Le Boss 01 n'en a pas.
+- Mesures attendues : un combat normal reste entre 4 et 8 échanges, et le pont 1 reste gagnable par un joueur qui bloque toujours dans au moins 95 % des cas.
+
+**D. Missions** [U pour le principe et la mission du boss]
+- 3 missions actives : une principale et deux tirées au hasard, jamais en double. Une mission finie paie aussitôt, avec un message, puis une autre la remplace.
+- **Principale : « Détruis le Boss 01 avant son réveil »**, 60 crédits, une fois par ascension.
+- Tirage : finir un combat sans perdre de PV (20) ; 3 contre-attaques (20) ; un tir chargé à 7 crans sur la faiblesse (15) ; déclencher 3 orbes spéciaux (15) ; pirater 2 unités (25) ; finir un pont sans se mettre en veille (30) ; détruire 2 orbes instables à temps (20).
+- Lieu : l'onglet verrouillé « ?? » de la barre du bas devient l'onglet **Missions**, avec un point lumineux quand une mission vient d'être finie. La liste montre objectif, progression et récompense. Progression sauvegardée.
+- Mesurer les crédits gagnés par pont avec et sans missions. But : +50 à +80 %.
+
 ### 0.7 Ordre de travail
 1. Combat : grille 6×4, Puissance, TIR court et maintenu, élément dominant, Scan.
 2. Tour ennemi : ESQUIVE et défense.

@@ -416,20 +416,20 @@ const SKINS=[
 const STARTS=['orange','bleu','vert'],SKIN_NUM=SKINS.map(s=>s.k)
 function skinOrder(){SKINS.find(s=>s.k===G.start).lv=1;['orange','vert','bleu'].filter(k=>k!==G.start).forEach((k,i)=>SKINS.find(s=>s.k===k).lv=[5,10][i]);SKINS.sort((a,b)=>a.lv-b.lv)}
 const skinBy=k=>SKINS.find(s=>s.k===k)||SKINS[0],skinName=s=>s.k[0].toUpperCase()+s.k.slice(1)
-// skin worn now: fixed for the whole run, else the chosen one
-const curSkin=()=>S&&S.p!=null&&S.camp!==2&&S.skin?S.skin:G.skin
+// skin worn now, and the element it favours (cryo when it has none)
+const curSkin=()=>G.skin,aff=()=>skinBy(G.skin).el??1
 const has=k=>curSkin()===k,skinOpen=s=>G.lvl>=s.lv||(G.own||[]).includes(s.k)
 // levels: 30 XP for the first, then 10 more each time (level 10 = 630 XP)
 const xpNeed=l=>20+10*l
 function syncLvl(){let l=1,x=G.xp||0;while(l<99&&x>=xpNeed(l)){x-=xpNeed(l);l++}G.lvl=l;G.lvlX=x;G.lvlN=Math.min(5,Math.floor(5*x/xpNeed(l)))}
 function gainXp(){const n=(foe.guard?25:10)*Math.max(1,S.p),l=G.lvl;G.xp=(G.xp||0)+n;syncLvl();float(slimX(),GY-62,'+'+n+' XP','#86ffff',1);if(G.lvl>l)setTimeout(()=>{float(slimX(),GY-72,'Niveau '+G.lvl+' !','#ffe35c',1);[660,880,1320].forEach((f,i)=>tone(f,.16,'triangle',.1,i*.09))},950)}
 async function skinNews(){const from=G.seen||1;if(G.lvl<=from)return;G.seen=G.lvl;save()
- for(const s of SKINS.filter(s=>s.lv>from&&s.lv<=G.lvl&&!(G.own||[]).includes(s.k)))await panel('Skin '+skinName(s)+' débloqué','<b>Niveau '+s.lv+'</b><p>'+s.d.join(' ')+'</p>Choisis-le au départ de la prochaine ascension, dans <b>Apparence</b>.',[['Continuer']],slimPreview(s.k))}
+ for(const s of SKINS.filter(s=>s.lv>from&&s.lv<=G.lvl&&!(G.own||[]).includes(s.k)))await panel('Skin '+skinName(s)+' débloqué','<b>Niveau '+s.lv+'</b><p>'+s.d.join(' ')+'</p>Choisis-le quand tu veux dans <b>Pod</b>, puis <b>Apparence</b> : il s’applique tout de suite.',[['Continuer']],slimPreview(s.k))}
 // saves from before the skins: the equipped core gives the skin, every owned core stays usable
 if(!G.skin){const C=['rouge','bleu','jaune','vert']
  if(G.started||G.tuto){G.own=[...new Set((inv.crystals||[]).map(e=>C[e]).filter(Boolean))];G.skin=C[inv.equip]||'bleu';if(!G.own.includes(G.skin))G.own.push(G.skin)
   if(G.xp==null){G.xp=0;for(let p=1;p<=(G.best||0);p++)G.xp+=45*p}
-  if(G.run&&!G.run.skin)G.run.skin=C[G.run.aff]||G.skin;syncLvl();G.seen=G.lvl}
+  syncLvl();G.seen=G.lvl}
  else{G.skin='orange';G.own=[];G.xp=0}}
 if(!SKINS.some(s=>s.k===G.skin))G.skin='orange'
 if(!STARTS.includes(G.start))G.start=G.started||G.tuto||G.run?'orange':null
@@ -841,7 +841,7 @@ function openSkin(pick){return new Promise(res=>{if(SC?.n==='skin')return res();
   G.skin=pick[roll.i]
   return pushSC({n:'skin',pick,roll,area:[43,60,130,245],draw:drawSkin,back(){},res:()=>{busy=was;hud();res()},
    b:[{id:'kUp',get r(){return[4,y()-13,38,31]},l:'Robot précédent',f:()=>roll.move(-1)},{id:'kDown',get r(){return[4,y()+18,38,31]},l:'Robot suivant',f:()=>roll.move(1)},gearBtn()]})}
- const roll=new Roll({n:()=>SKINS.length,step:30,at:SKINS.findIndex(s=>s.k===G.skin),hit(y){const k=Math.round(this.pos)+Math.round((y-250)/30);return Math.abs(y-250)<46&&k>=0&&k<SKINS.length?k:null},name:i=>'Skin '+skinName(SKINS[i])+(skinOpen(SKINS[i])?'':', débloqué au niveau '+SKINS[i].lv),
+ const roll=new Roll({n:()=>SKINS.length,step:30,at:SKINS.findIndex(s=>s.k===G.skin),hit(y){const k=Math.round(this.pos)+Math.round((y-250)/30);return Math.abs(y-250)<46&&k>=0&&k<SKINS.length?k:null},name:i=>'Skin '+skinName(SKINS[i])+(skinOpen(SKINS[i])?'':'. Verrouillé : niveau '+SKINS[i].lv),
   settle(i){const s=SKINS[i];if(skinOpen(s)){if(G.skin!==s.k){G.skin=s.k;save();tone(700,.08)}}else tone(220,.1,'square',.04)}})
  pushSC({n:'skin',roll,area:[43,60,130,245],draw:drawSkin,back:closeSkin,res:()=>{busy=was;tone(540);save();if(S)hud();res()},
   b:[{id:'kUp',r:[4,222,38,31],l:'Skin précédent',f:()=>roll.move(-1)},{id:'kDown',r:[4,253,38,31],l:'Skin suivant',f:()=>roll.move(1)},shipBtn(closeSkin),gearBtn()]})})}
@@ -850,14 +850,13 @@ function drawSkin(now){
  const c=ux,ink='#2d2623',K=n=>SP['skin/'+n],R=SC.roll,pick=SC.pick,s=pick?skinBy(pick[R.i]):SKINS[R.i],ok=pick||skinOpen(s),n=SKINS.length,ay=pick?pickY(R.i,R.i)+9:244
  headPod()
  if(ok){const sh=robotSheet(s.k);if(sh){let q=now%ROBOT_T[0],i=0;while(i<ROBOT_D[0].length-1&&q>=ROBOT_D[0][i])q-=ROBOT_D[0][i++];c.drawImage(sh,i*SW,0,SW,SH,46,52,128,128)}}
- else{const r=K('robot-'+s.k+'-bloque');if(r?.width)c.drawImage(r,46,50,128,128);blit(K('cadre'),42,61);blit(K('cadenas'),99,101);txt('Débloqué au niveau '+s.lv,198,182,ink,9,1)}
+ else{const r=K('robot-'+s.k+'-bloque');if(r?.width)c.drawImage(r,46,50,128,128);blit(K('cadre'),42,61);blit(K('cadenas'),99,101);txt('Verrouillé : niveau '+s.lv,198,182,ink,9,1)}
  blit(K('titre-skin'),18,188);blit(K('fleche-haut'),lx(22,13),ay);blit(K('fleche-bas'),lx(22,13),ay+12)
  if(pick){pick.forEach((k,i)=>blit(skinLine(k,i===R.i?'-choisi':'',i),i===R.i?43:54,pickY(i,R.i)));[...s.d,PICK_AGAIN].forEach((l,i)=>txt(l,108,307+12*i,ink,9,.5));return drawGear()}
  windowed(43,203,130,100,R.pos>.5,R.pos<n-1.5,()=>{const m=Math.round(R.pos)
   for(let k=m-2;k<=m+2;k++){if(k<0||k>=n)continue;const q=SKINS[k],y=30*(k-R.pos);if(k===m)blit(skinLine(q.k,skinOpen(q)?'-choisi':'-bloque',k),43,235+y);else blit(skinLine(q.k,'',k),54,237+y)}})
  blit(SP['vei/rail-skin'],lx(189,5),203);thumb(SP['vei/curseur-skin'],lx(189,5),203+76*Math.max(0,Math.min(1,R.pos/(n-1))),24)
  s.d.forEach((l,i)=>txt(l,108,307+12*i,ink,9,.5))
- if(ok&&S&&S.camp!==2&&s.k!==curSkin())txt('Équipé au prochain départ.',108,334,'#7a3813',9,.5)
  blit(UI('onglet-pod'),lx(10,54),350);blit(UI('onglet-apparence-actif'),lx(66,78),348);blit(UI('onglet-verrouille'),lx(146,32),350);drawGear()}
 
 /* ---------- title ---------- */
@@ -1227,7 +1226,7 @@ const QM='...11111.../..1111111../.111...111./.11.....11./........11./.......11.
 function hud(){
  const life=Math.max(0,S.hp),camp=S.camp||!foe
  {const q=$('quaff');if(q){const n=G.potion+G.elixir,on=n>0&&!!foe&&!S.camp&&S.p>0;q.hidden=!on;if(on){q.innerHTML='<img src="'+(ORBI[0]?(window.BAGU||=ORBI[0].toDataURL()):ITEMS.potion.url)+'" alt="">×'+n;q.disabled=false;q.title='Soute'}q.onclick=()=>pouch()}}
- $('sname').innerHTML='Pod <img src="'+ICON_URL[S.aff]+'" alt="" style="width:13px;vertical-align:-2px;image-rendering:pixelated"> <span style="color:'+ELEM[S.aff].fx+'">+50 %</span>';$('hp').innerHTML=life+' / '+S.max+' PV'+(wolfUp()&&S.p&&!camp?'<br><span style="color:'+(S.gh>0?'#c9b8ff':'#ff6f8a')+'">'+cubeTxt('Cerbère')+' '+(S.gh>0?S.gh+' / '+S.gm:'H.S.')+'</span>':'')+'';$('life').style.width=100*life/S.max+'%'
+ $('sname').innerHTML='Pod <img src="'+ICON_URL[aff()]+'" alt="" style="width:13px;vertical-align:-2px;image-rendering:pixelated"> <span style="color:'+ELEM[aff()].fx+'">+50 %</span>';$('hp').innerHTML=life+' / '+S.max+' PV'+(wolfUp()&&S.p&&!camp?'<br><span style="color:'+(S.gh>0?'#c9b8ff':'#ff6f8a')+'">'+cubeTxt('Cerbère')+' '+(S.gh>0?S.gh+' / '+S.gm:'H.S.')+'</span>':'')+'';$('life').style.width=100*life/S.max+'%'
  if(S.poison)$('sname').insertAdjacentHTML('beforeend',' <span style="color:#a6ff7d;font:700 10px ui-monospace,Menlo,monospace" title="Corrosion">☣'+S.poison+'</span>')
  ctlHud(camp)
  const ci=cv(coinIcon);ci.className='coin'
@@ -1260,7 +1259,7 @@ function bumpStars(){const s=$('stars');s.classList.remove('bump');void s.offset
 /* ---------- turn logic ---------- */
 const PW_NOTCH=8,PW_SWAP=4,PW_FALL=1,WEAK_K=2.5,CHARGE_K=.05,PW_N=7,PW_MAX=PW_NOTCH*PW_N,HOLD=600,TAP=250
 const shotBase=()=>3+Math.max(1,S.p)
-const pwOf=()=>S.pw??={pts:0,by:[0,0,0,0],last:S.aff??1}
+const pwOf=()=>S.pw??={pts:0,by:[0,0,0,0],last:aff()}
 const notches=()=>Math.floor(pwOf().pts/PW_NOTCH+1e-6)
 function pwPt(){return natPt(lx(49,0),170)}
 // `by` mirrors what is in the gauge: its sum never exceeds the gauge, older cells give way to new ones
@@ -1520,9 +1519,9 @@ async function foeCombo(){
  if(foe.ab==='poison'&&!tgt&&!wt){S.poison=3;float(slimX(),GY-62,'Corrosion','#a6ff7d',1)}
  if(foe.ab==='web'){const free=grid.flat().filter(o=>!o.web&&!o.sp).sort(()=>Math.random()-.5).slice(0,2);free.forEach(o=>{o.web=1;o.sc=.7;tween(o,{sc:1},250,E.back)});float(foeX(),fy,'Filet','#e8e0ff',1);tone(240,.2,'sine',.06)}
  if(foe.ab==='scramble'){float(foeX(),fy,'Glitch','#c991ff',1);await reshuffle()}
- if(foe.ab==='curse'){const hs=grid.flat().filter(o=>o.t===S.aff&&!o.sp).sort(()=>Math.random()-.5).slice(0,3)
+ if(foe.ab==='curse'){const hs=grid.flat().filter(o=>o.t===aff()&&!o.sp).sort(()=>Math.random()-.5).slice(0,3)
   if(hs.length){float(foeX(),fy,'Virus','#c991ff',1);tone(140,.4,'sawtooth',.05)
-   await Promise.all(hs.map(o=>tween(o,{sc:0},150,E.in)));hs.forEach(o=>o.t=(S.aff+1+rnd(3))%4)
+   await Promise.all(hs.map(o=>tween(o,{sc:0},150,E.in)));hs.forEach(o=>o.t=(aff()+1+rnd(3))%4)
    await Promise.all(hs.map(o=>tween(o,{sc:1},220,E.back)))
    if(findRuns().length){await resolve(null);await Promise.all(pending);pending=[]}}}
  hud();await wait(150)
@@ -1588,7 +1587,7 @@ async function tutoChoice(){
 }
 const img=(url,h=18)=>'<img src="'+url+'" alt="" style="height:'+h+'px;image-rendering:pixelated;vertical-align:middle">'
 function newRun(){
- S={aff:skinBy(G.skin).el??1,skin:G.skin,p:G.tuto?1:0,r:0,room:0,poison:0,hp:100,max:100,gh:60,gm:60,allies:[],dex:[],met:[],camp:0,coach:{}}
+ S={p:G.tuto?1:0,r:0,room:0,poison:0,hp:100,max:100,gh:60,gm:60,allies:[],dex:[],met:[],camp:0,coach:{}}
  G.started=1;fillFresh();enterRoom('arrive')
 }
 async function enterRoom(mode){
@@ -1953,7 +1952,7 @@ function boot2(d){
    busy=false;hud();armHint();return}
  }
  const run=G.run&&G.run.p!=null?G.run:null
- S={aff:1,skin:G.skin,p:1,r:0,room:0,poison:0,hp:100,max:100,allies:[],dex:[],met:[],camp:2};foe=null;fillFresh();hud()
+ S={p:1,r:0,room:0,poison:0,hp:100,max:100,allies:[],dex:[],met:[],camp:2};foe=null;fillFresh();hud()
  titleScreen().then(skip=>{if(run){S=run;S.coach??={};S.hp=Math.max(1,S.hp);fillFresh();return S.camp?goCamp():enterRoom()}
   return(G.start?Promise.resolve():openSkin(STARTS)).then(()=>{if(skip){G.tuto=1;G.garou=1;G.skip=1;save()}return G.tuto?prepare():null}).then(()=>newRun())})
 }
