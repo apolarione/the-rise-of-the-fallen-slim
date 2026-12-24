@@ -1,4 +1,4 @@
-# Makes the deck pictures and the Boss 01 sheets (ui_dec/*.webp) from ../../Decors, ../../Boss
+# Makes the airlock door and the Boss 01 sheets (ui_dec/*.webp) from ../../Decors, ../../Boss
 # and ../../ASSETS/Mode veille.
 # Only run it again when those images change:  python3 src/scene_assets.py
 import glob, os
@@ -31,28 +31,13 @@ def grid(frames, cols):
 W, H = 1102, 125
 deck = lambda im: im.convert('RGB').resize((W, H), LZ)
 OPEN = [2, 5, 8, 10, 12, 14, 16, 19, 23]   # one way; the game plays them backwards to close
-DOOR = {1: (515, 27, 588, 90), 2: (54, 27, 127, 90), 3: (980, 27, 1053, 90)}
-D1, D2, D3 = 'Decors/Etage 01/vaisseau-porte-coulissante-jeu.gif', 'Decors/Etage 02/vaisseau-etage-02-porte-jeu.gif', 'Decors/Etage 03/vaisseau-etage-03-anime-jeu.gif'
-def lum(d): return sum(1 for v in d.convert('L').getdata() if v > 12)
-for n, path, cols in ((1, D1, 48), (2, D2, 64), (3, D3, 80)):
-    fr = load(path, (lambda N: [0] + OPEN) if n < 3 else (lambda N: range(N)), deck)
-    base = fr[0]
-    if n == 3:   # the door opens during the loop: keep evenly spaced steps up to fully open
-        box = DOOR[3]; amt = [lum(ImageChops.difference(f.crop(box), base.crop(box))) for f in fr]
-        top = amt.index(max(amt)); ks = [min(range(top + 1), key=lambda k: abs(amt[k] - max(amt) * (i + 1) / 9)) for i in range(9)]
-        print('door 3 frames', ks); doors = [fr[k].crop(box) for k in ks]
-    else: doors = [f.crop(DOOR[n]) for f in fr[1:]]
-    sheet = Image.new('RGB', (W, H + 63)); sheet.paste(base, (0, 0)); sheet.paste(grid(doors, 9), (0, H))
-    pal = sheet.quantize(cols, dither=NODITHER)
-    save(pal.convert('RGB').crop((0, 0, W, H)), f'pont-{n}'); save(pal.convert('RGB').crop((0, H, 73 * 9, H + 63)), f'porte-{n}')
-    if n == 1: open1, shut1 = pal.convert('RGB').crop((0, H, 73 * 9, H + 63)), pal.convert('RGB').crop(DOOR[1])
-    if n == 3:   # flickering lights and sparks, 50 images of 120 ms, side by side per zone
-        zones = [(124, 61, 212, 97), (310, 18, 324, 123), (401, 19, 416, 125), (564, 56, 649, 96), (769, 18, 784, 119), (915, 18, 930, 125)]
-        x = 0; fl = Image.new('RGB', (sum(b[2] - b[0] for b in zones), 107 * 50))
-        for b in zones:
-            for i in range(50): fl.paste(fr[i * 2].crop(b), (x, 107 * i))
-            x += b[2] - b[0]
-        save(fl.quantize(palette=pal, dither=NODITHER).convert('RGB'), 'pont-3-lumieres')
+DOOR1 = (515, 27, 588, 90)
+D1 = 'Decors/Etage 01/vaisseau-porte-coulissante-jeu.gif'
+# the decks themselves come in layers from ASSETS/Salles eclairees (ui_assets.py); the first picture of deck 1 only gives the airlock door
+fr = load(D1, lambda N: [0] + OPEN, deck)
+sheet = Image.new('RGB', (W, H + 63)); sheet.paste(fr[0], (0, 0)); sheet.paste(grid([f.crop(DOOR1) for f in fr[1:]], 9), (0, H))
+pal = sheet.quantize(48, dither=NODITHER).convert('RGB')
+open1, shut1 = pal.crop((0, H, 73 * 9, H + 63)), pal.crop(DOOR1)
 # airlock (tutorial): the moving part of door 1 on top of its own door
 sas = Image.open(os.path.join(HERE, 'ui', 'decor-sas.png')).convert('RGB'); sd = []
 SX, SY = 188 - 36, 27

@@ -47,3 +47,9 @@ for n, f in (('Interface pixel art - coups ennemi', 'compteur-coups*.png'), ('In
 copy([f for f in v('Modules et missions/*/1x/*.png') if not os.path.basename(f)[:-4] in ('icone-missions', *(f'explosion-{i}' for i in range(1, 7)))], 'ui_mod')
 # effects of the shots (pixelfx, MIT: ../LICENSE-pixelfx.txt) and of the Bio shot (our own drawing)
 copy([os.path.join(A, 'Effets pixelfx', 'Planches 1x', f + '.png') for f in ('tir-plasma-planche-14', 'tir-cryo-lance-planche-4', 'tir-cryo-impact-planche-12', 'tir-ion-planche-14', 'contre-attaque-planche-9')] + v('Tir Bio/1x/*.png'), 'ui_tir')
+# decks in layers (space, wall, lights, door, foreground), and the module icons with an outline for the dark ones
+D = os.path.join(HERE, 'ui_pont'); os.makedirs(D, exist_ok=True)
+for n in '123':
+    for f in v(f'Salles eclairees/Jeu/pont-{n}/*.webp'): shutil.copyfile(f, os.path.join(D, n + '-' + os.path.basename(f)))
+    shutil.copyfile(os.path.join(A, 'Salles eclairees/Jeu', 'pont-' + n, 'lumieres.json'), os.path.join(D, n + '.json'))
+copy(v('Salles eclairees/Jeu/Icones module lisere/*.png'), 'ui_lis')
