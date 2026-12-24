@@ -11,6 +11,7 @@ spr.update({'dec/'+os.path.basename(f)[:-5]:'data:image/webp;base64,'+base64.b64
 spr.update({'pont/'+os.path.basename(f)[:-5]:'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob('ui_pont/*.webp'))})
 for n in ('PodTitre','PodTexte'):
     out=out.replace('__'+n.upper()+'__',base64.b64encode(open(f'font/{n}.ttf','rb').read()).decode())
+out=out.replace('__SONS__',json.dumps({os.path.basename(f)[:-4]:base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob('sons/*.m4a'))}))
 out=out.replace('__SPR__',json.dumps(spr))
 open('../index.html','w').write(out)
 print('ok',len(out))
