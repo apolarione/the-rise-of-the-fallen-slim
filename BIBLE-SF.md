@@ -226,6 +226,25 @@ Origine : 4 retours d'un testeur transmis par l'utilisateur. Les solutions sont 
 - Lieu : l'onglet verrouillé « ?? » de la barre du bas devient l'onglet **Missions**, avec un point lumineux quand une mission vient d'être finie. La liste montre objectif, progression et récompense. Progression sauvegardée.
 - Mesurer les crédits gagnés par pont avec et sans missions. But : +50 à +80 %.
 
+### 0.6 sexdecies Effets de tir (24/12)
+- [U] Effets tirés de pixelfx (licence MIT), retouchés par Gaphiste, gardés pour le jeu : **Tir Plasma, Tir Cryo** (lance puis impact)**, Tir Ion et contre-attaque**. Images : `ASSETS/Effets pixelfx/Planches 1x/`.
+- [U] **Tir Bio** : dessin original de Gaphiste, jet d'acide puis impact sur le corps de l'ennemi. Images : `ASSETS/Tir Bio/1x/`. Les 4 éléments ont donc chacun leur effet.
+- Non retenus : bouclier, réveil du boss, Orbe Bombe et Tir Bio de pixelfx. Le jeu garde ses effets actuels pour les trois premiers.
+- [GD] L'effet dépend de l'élément du tir. Il se joue sur le tir simple et sur le tir chargé, qui ajoute une secousse plus forte. La contre-attaque joue son éclat à la place de l'impact d'élément ; sa couleur de dégâts ne change pas.
+- [GD] Les chiffres de dégâts s'affichent au moment de l'impact, par-dessus l'effet. Un tir ne doit pas durer plus de 0,2 s de plus qu'avant.
+- [GD] Mouvement réduit : une seule image d'impact, sans secousse.
+- LICENSE et NOTICE de pixelfx accompagnent les sources et le jeu publié.
+
+### 0.6 septdecies Salles éclairées (24/12)
+- [U] Les décors prennent la lumière et le mouvement de l'essai de Gaphiste (`ASSETS/Salles eclairees/`). **Le vaisseau s'éteint pont après pont** : pont 1 clair et propre, pont 2 en pénombre avec un néon qui clignote, pont 3 sombre avec des étincelles.
+- [U] **Les 3 ponts sont découpés en plans** qui défilent à des vitesses différentes : espace au loin (0,15), mur et sol (1), premier plan (1,5). Modèle : `ASSETS/Salles eclairees/Pont 3 en plans/`. Hublots et brèches ouvrent sur l'espace.
+- [GD] Même histoire pour les trois : pont 1 intact, hublots propres et aucune brèche ; pont 2 en pénombre, premières fissures ; pont 3 percé et sombre. Le premier plan suit : discret au pont 1, câbles pendants au pont 3.
+- [GD] À l'arrêt, rien du premier plan ne cache Pod, l'ennemi ou un texte. Poids visé : 250 Ko par pont.
+- [GD] La forme des murs, les portes et les positions des salles (§ 0.6 quaterdecies) ne changent pas. Les portes suivent la lumière de leur pont. Les ponts 4 et plus reprennent le cycle des trois.
+- [GD] Pod, ennemis, effets et textes gardent leurs couleurs. Ils doivent rester lisibles partout : icônes de module, chiffres de dégâts, bulles et contours des tirs, surtout au pont 3.
+- [GD] Clignotement : jamais plus de 3 changements forts par seconde, sur une petite surface seulement. Mouvement réduit : image fixe, lumière allumée.
+- Le sas du tutoriel, l'écran titre et la scène de veille ne changent pas.
+
 ### 0.7 Ordre de travail
 1. Combat : grille 6×4, Puissance, TIR court et maintenu, élément dominant, Scan.
 2. Tour ennemi : ESQUIVE et défense.

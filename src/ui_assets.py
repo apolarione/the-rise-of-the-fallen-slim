@@ -45,3 +45,5 @@ for n, f in (('Interface pixel art - coups ennemi', 'compteur-coups*.png'), ('In
     for p in glob.glob(os.path.join(A, n, '1x', f)): shutil.copyfile(p, os.path.join(HERE, 'ui', os.path.basename(p))); print(os.path.basename(p))
 # modules of the enemies, unstable orb, missions
 copy([f for f in v('Modules et missions/*/1x/*.png') if not os.path.basename(f)[:-4] in ('icone-missions', *(f'explosion-{i}' for i in range(1, 7)))], 'ui_mod')
+# effects of the shots (pixelfx, MIT: ../LICENSE-pixelfx.txt) and of the Bio shot (our own drawing)
+copy([os.path.join(A, 'Effets pixelfx', 'Planches 1x', f + '.png') for f in ('tir-plasma-planche-14', 'tir-cryo-lance-planche-4', 'tir-cryo-impact-planche-12', 'tir-ion-planche-14', 'contre-attaque-planche-9')] + v('Tir Bio/1x/*.png'), 'ui_tir')
